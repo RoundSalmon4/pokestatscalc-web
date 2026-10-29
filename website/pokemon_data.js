@@ -1,7 +1,7 @@
 // Auto-generated from Sandstormer/PokeRogue-Dex (AGPL-3.0)
 // Source: https://github.com/Sandstormer/PokeRogue-Dex
 // Data derived from pagefaultgames/pokerogue (AGPL-3.0): https://github.com/pagefaultgames/pokerogue
-// Upstream commit: 723a824
+// Upstream commit: 0577dec
 // All Pokémon asset rights are retained by their original creators.
 const POKEMON_DATA = {
   "Bulbasaur": {
