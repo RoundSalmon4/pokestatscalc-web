@@ -1,7 +1,7 @@
 // Auto-generated from Sandstormer/PokeRogue-Dex (AGPL-3.0)
 // Source: https://github.com/Sandstormer/PokeRogue-Dex
 // Data derived from pagefaultgames/pokerogue (AGPL-3.0): https://github.com/pagefaultgames/pokerogue
-// Upstream commit: 0577dec
+// Upstream commit: 0c22cb8
 // All Pokémon asset rights are retained by their original creators.
 const POKEMON_DATA = {
   "Bulbasaur": {
@@ -247,9 +247,9 @@ const POKEMON_DATA = {
   "Gigantamax Blastoise": {
     "id": 9,
     "hp": 119,
-    "attack": 108,
+    "attack": 105,
     "defense": 125,
-    "spAttack": 105,
+    "spAttack": 108,
     "spDefense": 110,
     "speed": 63,
     "bst": 630,
@@ -19991,8 +19991,8 @@ const POKEMON_DATA = {
   "Gigantamax Duraludon": {
     "id": 884,
     "hp": 100,
-    "attack": 120,
-    "defense": 110,
+    "attack": 110,
+    "defense": 120,
     "spAttack": 160,
     "spDefense": 85,
     "speed": 60,
