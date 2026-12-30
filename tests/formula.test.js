@@ -28,6 +28,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'pokemon_data.js'), 'utf8'), sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'script.js'), 'utf8'), sandbox);
+const pokemonData = vm.runInContext('POKEMON_DATA', sandbox);
 
 function setChecked(itemId, checked) {
     checkboxState[itemId] = checked;
@@ -56,6 +57,20 @@ test('non-neutral natures keep upstream boost and decrease values', () => {
     assert.strictEqual(sandbox.getNatureMultiplier('Timid', 'spd'), 1.1);
     assert.strictEqual(sandbox.getNatureMultiplier('Timid', 'atk'), 0.9);
     assert.strictEqual(sandbox.getNatureMultiplier('Modest', 'def'), 1.0);
+});
+
+test('generated data includes canEvolve for every species', () => {
+    const entries = Object.entries(pokemonData);
+    assert.ok(entries.length > 1000);
+    for (const [name, pokemon] of entries) {
+        assert.strictEqual(typeof pokemon.canEvolve, 'boolean', name);
+    }
+    assert.strictEqual(pokemonData.Bulbasaur.canEvolve, true);
+    assert.strictEqual(pokemonData.Venusaur.canEvolve, false);
+    assert.strictEqual(pokemonData.Pikachu.canEvolve, true);
+    assert.strictEqual(pokemonData['Partner Pikachu'].canEvolve, true);
+    assert.strictEqual(pokemonData['Gigantamax Pikachu'].canEvolve, true);
+    assert.strictEqual(pokemonData['Alola Marowak'].canEvolve, false);
 });
 
 test('Eviolite eligibility matches species that can evolve', () => {
