@@ -5,7 +5,7 @@ A web-based calculator for calculating Pokémon stats and Individual Values (IVs
 ## Features
 
 - **Stat Calculation**: Calculate final stats from IVs, level, nature, vitamins, and held items
-- **IV Calculation**: Reverse-engineer IVs from actual stats (exact at level 100+; shows the possible IV range when multiple IVs produce the same stat)
+- **IV Calculation**: Reverse-engineer IVs from actual stats and show the possible IV range whenever rounding makes multiple IVs produce the same stat
 - **Endless Mode Support**: Level cap up to 99,999
 - **Stat Modifiers**:
   - Flip Stat Challenge (rotates base stats)
@@ -14,7 +14,7 @@ A web-based calculator for calculating Pokémon stats and Individual Values (IVs
   - Vitamins (+10% per vitamin, max 31, applied to base stats)
   - Held items applied to the final stat (Eviolite, Light Ball, Thick Club, etc.)
   - Macho Brace and Soul Dew support
-- **Stat Pentagon**: Visual representation of IV distribution
+- **IV Radar**: Visual representation of IV distribution
 - **Impossible Stat Detection**: Validates that entered stats are within possible ranges
 - **Cross-link**: Quick link to the [Fusion Calculator](https://www.roundsalmon4.com/fusioncalc-web/)
 
