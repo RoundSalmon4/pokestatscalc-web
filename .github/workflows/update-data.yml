@@ -21,6 +21,25 @@ jobs:
       - name: Checkout this repo
         uses: actions/checkout@v6
 
+      - name: Checkout PokéRogue evolution data
+        uses: actions/checkout@v6
+        with:
+          repository: pagefaultgames/pokerogue
+          ref: beta
+          path: pokerogue-main
+          sparse-checkout: |
+            src/enums/species-id.ts
+            src/data/balance/species/generation-01.ts
+            src/data/balance/species/generation-02.ts
+            src/data/balance/species/generation-03.ts
+            src/data/balance/species/generation-04.ts
+            src/data/balance/species/generation-05.ts
+            src/data/balance/species/generation-06.ts
+            src/data/balance/species/generation-07.ts
+            src/data/balance/species/generation-08.ts
+            src/data/balance/species/generation-09.ts
+          sparse-checkout-cone-mode: false
+
       - name: Fetch SearchDex data files (PokeRogue-Dex)
         id: fetch
         run: |
@@ -73,6 +92,58 @@ jobs:
           const FI = 'filter_data.js';
           const LA = 'lang/en.js';
           const OUT = 'pokemon_data.csv';
+          const POKEROGUE_DIR = 'pokerogue-main';
+
+          function parseSpeciesIdEnum(text) {
+            const enumMatch = text.match(/export enum SpeciesId\s*\{([\s\S]*?)\n\}/);
+            if (!enumMatch) throw new Error('Could not parse SpeciesId enum');
+            const ids = {};
+            let nextValue = 1;
+            for (const rawLine of enumMatch[1].split('\n')) {
+              const line = rawLine
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                .replace(/\/\/.*$/, '')
+                .trim()
+                .replace(/,$/, '');
+              if (!line) continue;
+              const m = line.match(/^([A-Z0-9_]+)\s*(?:=\s*(-?\d+))?$/);
+              if (!m) continue;
+              if (m[2] !== undefined) nextValue = Number(m[2]);
+              ids[m[1]] = nextValue;
+              nextValue++;
+            }
+            if (Object.keys(ids).length === 0) throw new Error('SpeciesId enum was empty');
+            return ids;
+          }
+
+          function collectEvolvableSpeciesIds() {
+            const enumPath = path.join(POKEROGUE_DIR, 'src/enums/species-id.ts');
+            const speciesIds = parseSpeciesIdEnum(fs.readFileSync(enumPath, 'utf8'));
+            const knownIds = new Set(Object.values(speciesIds));
+            const evolvable = new Set();
+            for (let gen = 1; gen <= 9; gen++) {
+              const rel = `src/data/balance/species/generation-0${gen}.ts`;
+              const full = path.join(POKEROGUE_DIR, rel);
+              const text = fs.readFileSync(full, 'utf8');
+              const entryRe = /^  generation\w+SpeciesData\[SpeciesId\.([A-Z0-9_]+)\] = \{/gm;
+              const starts = [...text.matchAll(entryRe)];
+              if (starts.length === 0) throw new Error(`No species entries found in ${rel}`);
+              for (let i = 0; i < starts.length; i++) {
+                const enumName = starts[i][1];
+                const blockStart = starts[i].index + starts[i][0].length;
+                const blockEnd = i + 1 < starts.length ? starts[i + 1].index : text.length;
+                const block = text.slice(blockStart, blockEnd);
+                const speciesId = speciesIds[enumName];
+                if (speciesId === undefined) throw new Error(`Unknown SpeciesId.${enumName} in ${rel}`);
+                if (/^    evolutions: \[\],?\s*$/m.test(block)) continue;
+                if (!/^    evolutions: \[/m.test(block)) {
+                  throw new Error(`Could not find evolutions array for ${enumName} in ${rel}`);
+                }
+                evolvable.add(speciesId);
+              }
+            }
+            return { knownIds, evolvable };
+          }
 
           /**
            * Detect implicit global assignments (no var/let/const) and prepend
@@ -181,6 +252,9 @@ jobs:
               }
             }
 
+            const { knownIds, evolvable } = collectEvolvableSpeciesIds();
+            console.log('Loaded evolution data:', knownIds.size, 'species ids,', evolvable.size, 'evolvable');
+
             const families = new Map();
             pokedex.forEach((rec, idx0) => {
               const idx = idx0 + 1;
@@ -242,20 +316,24 @@ jobs:
               let idVal = 0;
               if (Number.isFinite(Number(rec?.id))) idVal = Number(rec.id);
               else if (Number.isFinite(Number(rec?.dex))) idVal = Number(rec.dex);
+              if (!knownIds.has(idVal)) {
+                throw new Error(`Unknown species id ${idVal} for ${name}`);
+              }
 
               const imgVal = rec.img || String(idVal);
+              const canEvolve = evolvable.has(idVal);
 
               rows.push({
                 name,
                 id: idVal,
                 hp, attack: atk, defense: dfn, spAttack: spa, spDefense: spd2, speed: spe,
                 bst, type1, type2,
-                abilities, passive, 'evolution line': evoLine, img: imgVal
+                abilities, passive, 'evolution line': evoLine, img: imgVal, canEvolve
               });
             });
 
             const cols = ['name','id','hp','attack','defense','spAttack','spDefense','speed','bst',
-                          'type1','type2','abilities','passive','evolution line','img'];
+                          'type1','type2','abilities','passive','evolution line','img','canEvolve'];
 
             function esc(v) {
               if (v === null || v === undefined) v = '';
@@ -283,7 +361,8 @@ jobs:
                 abilities: r.abilities,
                 passive: r.passive,
                 evolution: r['evolution line'],
-                img: r.img
+                img: r.img,
+                canEvolve: r.canEvolve
               };
             }
             const header = `// Auto-generated from Sandstormer/PokeRogue-Dex (AGPL-3.0)\n// Source: https://github.com/Sandstormer/PokeRogue-Dex\n// Data derived from pagefaultgames/pokerogue (AGPL-3.0): https://github.com/pagefaultgames/pokerogue\n// Upstream commit: ${process.env.DEX_SHA || 'unknown'}\n// All Pokémon asset rights are retained by their original creators.\n`;
