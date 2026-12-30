@@ -10,7 +10,7 @@
 <body>
     <div class="container">
         <div class="top-links">
-            <a href="https://www.roundsalmon4.com/fusioncalc-web/" target="_blank" class="external-link">Fusion Calculator ↗</a>
+            <a href="https://www.roundsalmon4.com/fusioncalc-web/" target="_blank" rel="noopener noreferrer" class="external-link">Fusion Calculator ↗</a>
         </div>
         <h1>PokéRogue Stats Calculator</h1>
 
@@ -39,10 +39,9 @@
             <div class="left-panel">
                 <h3 id="pokemonTitle">Select Pokémon</h3>
                 
-                <input type="text" id="search" class="search-input" placeholder="Search Pokémon...">
-                <div class="pokemon-list" id="pokemonList">
-                    <div style="padding:8px;color:#888;">Loading...</div>
-                </div>
+                <label for="search" class="sr-only">Search Pokémon</label>
+                <input type="text" id="search" class="search-input" placeholder="Search Pokémon..." autocomplete="off">
+                <div class="pokemon-list" id="pokemonList" role="listbox" aria-label="Pokémon"></div>
                 
                 <div class="pokemon-details" id="pokemonDetails">
                     <div class="pokemon-info-row">
@@ -55,7 +54,7 @@
                             <div class="pokemon-sprite" id="pokemonSprite"></div>
                         </div>
                         <div class="pentagon-column">
-                            <canvas id="statPentagon" width="160" height="160"></canvas>
+                            <canvas id="statPentagon" width="160" height="160" role="img" aria-label="IV radar chart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -94,7 +93,7 @@
                             </select>
                         </div>
                         <div class="filter-section small">
-                            <label for="level" title="IV calculation is exact at level 100+, approximate below 50">Level</label>
+                            <label for="level" title="IV calculation shows the possible range when rounding makes multiple IVs produce the same stat">Level</label>
                             <input type="number" id="level" value="50" min="1" max="99999">
                         </div>
                     </div>
@@ -113,8 +112,8 @@
                             <label title="Clamperl only: 2x Sp. Attack"><input type="checkbox" id="deepSeaTooth"> Deep Sea Tooth</label>
                         </div>
                         <div class="item-row-single">
-                            <div class="item-input"><label title="+2 HP, +1 other per stack; +10% HP / +5% others at 50 stacks">Macho Brace</label><input type="number" id="machoBrace" value="0" min="0" max="50"></div>
-                            <div class="item-input"><label title="+10% nature boost per stack (e.g., +1 nature effect at 10 stacks)">Soul Dew</label><input type="number" id="soulDew" value="0" min="0" max="10"></div>
+                            <div class="item-input"><label for="machoBrace" title="+2 HP, +1 other per stack; +10% HP / +5% others at 50 stacks">Macho Brace</label><input type="number" id="machoBrace" value="0" min="0" max="50"></div>
+                            <div class="item-input"><label for="soulDew" title="+10% nature boost per stack (e.g., +1 nature effect at 10 stacks)">Soul Dew</label><input type="number" id="soulDew" value="0" min="0" max="10"></div>
                         </div>
                     </div>
                 </div>
@@ -124,36 +123,36 @@
                 <div class="panel-section">
                     <h4>Stats</h4>
                     <div class="compact-stats-grid">
-                        <div class="stat-input"><label>HP</label><input type="number" id="hp" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label>Atk</label><input type="number" id="atk" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label>Def</label><input type="number" id="def" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label>SpA</label><input type="number" id="spAtk" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label>SpD</label><input type="number" id="spDef" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label>Spd</label><input type="number" id="spd" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="hp">HP</label><input type="number" id="hp" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="atk">Atk</label><input type="number" id="atk" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="def">Def</label><input type="number" id="def" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="spAtk">SpA</label><input type="number" id="spAtk" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="spDef">SpD</label><input type="number" id="spDef" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="spd">Spd</label><input type="number" id="spd" value="0" min="0" max="9999999"></div>
                     </div>
                 </div>
 
                 <div class="panel-section">
-                    <h4 title="Due to Math.floor() in stat formulas, IV calculation is ambiguous below level 50 (multiple IVs produce the same stat). At level 100+, IV is exact.">IVs</h4>
+                    <h4 title="Rounding can make multiple IVs produce the same stat at any level. Ambiguous results are highlighted with their possible range.">IVs</h4>
                     <div class="compact-stats-grid">
-                        <div class="stat-input"><label>HP</label><input type="number" id="ivhp" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label>Atk</label><input type="number" id="ivatk" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label>Def</label><input type="number" id="ivdef" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label>SpA</label><input type="number" id="ivspAtk" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label>SpD</label><input type="number" id="ivspDef" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label>Spd</label><input type="number" id="ivspd" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivhp">HP</label><input type="number" id="ivhp" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivatk">Atk</label><input type="number" id="ivatk" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivdef">Def</label><input type="number" id="ivdef" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivspAtk">SpA</label><input type="number" id="ivspAtk" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivspDef">SpD</label><input type="number" id="ivspDef" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivspd">Spd</label><input type="number" id="ivspd" value="15" min="0" max="31" class="default-value"></div>
                     </div>
                 </div>
 
                 <div class="panel-section">
                     <h4>Vitamins <small>(max = IV, +10% each)</small></h4>
                     <div class="compact-stats-grid">
-                        <div class="stat-input"><label>HP Up</label><input type="number" id="vitHP" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label>Protein</label><input type="number" id="vitAtk" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label>Iron</label><input type="number" id="vitDef" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label>Calcium</label><input type="number" id="vitSpAtk" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label>Zinc</label><input type="number" id="vitSpDef" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label>Carbos</label><input type="number" id="vitSpd" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitHP">HP Up</label><input type="number" id="vitHP" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitAtk">Protein</label><input type="number" id="vitAtk" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitDef">Iron</label><input type="number" id="vitDef" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitSpAtk">Calcium</label><input type="number" id="vitSpAtk" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitSpDef">Zinc</label><input type="number" id="vitSpDef" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitSpd">Carbos</label><input type="number" id="vitSpd" value="0" min="0" max="31"></div>
                     </div>
                 </div>
 
@@ -167,7 +166,7 @@
         </div>
     </div>
 
-    <div class="status-bar" id="status-bar">Ready.</div>
+    <div class="status-bar" id="status-bar" role="status" aria-live="polite" aria-atomic="true">Ready.</div>
 
     <script src="pokemon_data.js"></script>
     <script src="script.js"></script>
