@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: pagefaultgames/pokerogue
+          ref: beta
           path: pokerogue-main
           sparse-checkout: |
             src/field/pokemon.ts
@@ -44,11 +45,11 @@ jobs:
           echo "" >> "$AUDIT_WARN_FILE"
 
           # Semantic checks: these pin the exact mechanics the calculator models
-          # (amounts, application order, species lists), not just that classes exist.
+          # (amounts, application order, species lists), scoped to the relevant
+          # methods and classes rather than matching anywhere in the file.
           node <<'NODE'
           'use strict';
           const fs = require('fs');
-          const path = require('path');
 
           const warnFile = process.env.AUDIT_WARN_FILE;
           const FILES = {
@@ -71,110 +72,10 @@ jobs:
             if (!fs.existsSync(p)) { warn(`Source file missing: ${p}`); return ''; }
             return fs.readFileSync(p, 'utf8');
           }
-          function idx(code, sig) { const i = code.indexOf(sig); return i < 0 ? -1 : i; }
-
-          const pokemon = read('pokemon');
-          const nature = read('nature');
-          const modifier = read('modifier');
-          const modType = read('modType');
-          const challenge = read('challenge');
-
-          // ---- Core stat formula shape ----
-          check('HP formula no longer matches expected shape in pokemon.ts',
-            /Math\.floor\(\(2 \* baseStats\[s\] \+ this\.ivs\[s\]\) \* this\.level \* 0\.01\)/.test(pokemon));
-          check('Non-HP +5 base addition missing in pokemon.ts',
-            /statHolder\.value \+= 5\b/.test(pokemon));
-          check('Nature ceil/floor application missing in pokemon.ts',
-            /Math\[natureStatMultiplier\.value > 1 \? "ceil" : "floor"\]/.test(pokemon));
-          check('Final stat clamp (>=1) changed in pokemon.ts',
-            /Phaser\.Math\.Clamp\(statHolder\.value, 1, Number\.MAX_SAFE_INTEGER\)/.test(pokemon));
-
-          // ---- Application points (which function each modifier runs in) ----
-          const calcStart = idx(pokemon, 'calculateStats(): void {');
-          const baseStart = idx(pokemon, 'calculateBaseStats(): number[] {');
-          const effStart = idx(pokemon, 'getEffectiveStat(');
-          const natureFn = idx(pokemon, 'getNature(): Nature');
-
-          const machoIdx = idx(pokemon, 'applyModifier(PokemonIncrementingStatModifier');
-          const soulDewIdx = idx(pokemon, 'applyModifier(PokemonNatureWeightModifier');
-          const boosterIdx = idx(pokemon, 'applyModifiers(StatBoosterModifier');
-          const shuckleIdx = idx(pokemon, 'applyModifiers(PokemonBaseStatTotalModifier');
-          const gateauIdx = idx(pokemon, 'applyModifiers(PokemonBaseStatFlatModifier');
-          const vitaminIdx = idx(pokemon, 'applyModifiers(BaseStatModifier');
-
-          function between(v, lo, hi) { return v > lo && v < hi; }
-
-          check('Species/evolution boosters no longer applied in getEffectiveStat',
-            between(boosterIdx, effStart, calcStart));
-          check('Macho Brace no longer applied inside calculateStats',
-            between(machoIdx, calcStart, baseStart));
-          check('Soul Dew no longer applied to the nature multiplier inside calculateStats',
-            between(soulDewIdx, calcStart, baseStart));
-          check('Shuckle Juice moved out of calculateBaseStats',
-            between(shuckleIdx, baseStart, natureFn));
-          check('Old Gateau moved out of calculateBaseStats',
-            between(gateauIdx, baseStart, natureFn));
-          check('Vitamins moved out of calculateBaseStats',
-            between(vitaminIdx, baseStart, natureFn));
-          check('Macho Brace leaked into calculateBaseStats',
-            machoIdx < 0 || machoIdx < baseStart);
-
-          // ---- Shuckle Juice magnitude (+5 HP, +10 others) ----
-          check('Shuckle Juice increment formula changed (HP half, others full)',
-            /i === 0 \? Math\.floor\(v \+ this\.statModifier \/ 2\) : Math\.floor\(v \+ this\.statModifier\)/.test(modifier));
-          check('Shuckle Juice GOOD variant no longer uses +10 modifier',
-            /new PokemonBaseStatTotalModifierType\(10\)/.test(modType));
-
-          // ---- Old Gateau (+20 to lower stat of each pair) ----
-          check('Old Gateau base stat bonus is no longer +20',
-            /const statModifier = 20;/.test(modifier));
-          check('Old Gateau no longer picks the lower of HP/Spd',
-            /baseStats\[Stat\.HP\] < baseStats\[Stat\.SPD\] \? Stat\.HP : Stat\.SPD/.test(modifier));
-          check('Old Gateau no longer picks the lower of Atk/SpAtk',
-            /baseStats\[Stat\.ATK\] < baseStats\[Stat\.SPATK\] \? Stat\.ATK : Stat\.SPATK/.test(modifier));
-          check('Old Gateau no longer picks the lower of Def/SpDef',
-            /baseStats\[Stat\.DEF\] < baseStats\[Stat\.SPDEF\] \? Stat\.DEF : Stat\.SPDEF/.test(modifier));
-
-          // ---- Macho Brace (post-nature, +2 HP / +1 other, x1.1/x1.05 at 50) ----
-          check('Macho Brace HP increment changed (should be +2 per stack)',
-            /statHolder\.value \+= 2 \* this\.stackCount;/.test(modifier));
-          check('Macho Brace other-stat increment changed (should be +1 per stack)',
-            /statHolder\.value \+= this\.stackCount;/.test(modifier));
-          check('Macho Brace max-stack bonus changed (should be x1.1 HP / x1.05 others)',
-            /statHolder\.value = Math\.floor\(statHolder\.value \* 1\.1\);/.test(modifier) &&
-            /statHolder\.value = Math\.floor\(statHolder\.value \* 1\.05\);/.test(modifier));
-          check('Macho Brace max stacks no longer 50',
-            /getMaxHeldItemCount\(_pokemon\?: Pokemon\): number \{\s*return 50;\s*\}/.test(modifier));
-
-          // ---- Stat booster multiplies the effective stat ----
-          {
-            const sbStart = idx(modifier, 'export class StatBoosterModifier');
-            check('StatBoosterModifier not found in modifier.ts', sbStart >= 0);
-            const sbApply = idx(modifier, 'statValue.value *= this.multiplier;');
-            check('StatBoosterModifier no longer multiplies the effective stat', sbApply > sbStart);
-          }
-
-          // ---- Vitamins (floor(base * (1 + 0.1*stacks)), max = IV) ----
-          check('Vitamin base-stat formula changed',
-            /Math\.floor\(baseStats\[this\.stat\] \* \(1 \+ this\.getStackCount\(\) \* 0\.1\)\)/.test(modifier));
-          check('Vitamin max stacks no longer equals the stat IV',
-            /return pokemon\.ivs\[this\.stat\];/.test(modifier));
-
-          // ---- Soul Dew (extra nature weight, max 10) ----
-          check('Soul Dew nature-weight formula changed',
-            /multiplier\.value \+= 0\.1 \* this\.getStackCount\(\) \* \(multiplier\.value > 1 \? 1 : -1\);/.test(modifier));
-          check('Soul Dew max stacks no longer 10',
-            /getMaxHeldItemCount\(_pokemon: Pokemon\): number \{\s*return 10;\s*\}/.test(modifier));
-
-          // ---- Eviolite (1.5x DEF/SPDEF on effective stat) ----
-          check('Eviolite definition changed (should be 1.5x DEF/SPDEF)',
-            /new EvolutionStatBoosterModifier\(type, \(args\[0\] as Pokemon\)\.id, \[Stat\.DEF, Stat\.SPDEF\], 1\.5\)/.test(modType));
-
-          // ---- Species stat booster items (stats, multiplier, species) ----
           function extractBlock(code, sig) {
             const at = code.indexOf(sig);
             if (at < 0) return '';
-            const open = code.indexOf('{', at + sig.length);
+            const open = code.indexOf('{', at + sig.length - 1);
             if (open < 0) return '';
             let depth = 0;
             for (let i = open; i < code.length; i++) {
@@ -183,6 +84,157 @@ jobs:
             }
             return '';
           }
+          function extractMethod(code, sig) {
+            const at = code.indexOf(sig);
+            if (at < 0) return '';
+            let i = code.indexOf('(', at);
+            if (i < 0) return '';
+            let parens = 0;
+            for (; i < code.length; i++) {
+              if (code[i] === '(') parens++;
+              else if (code[i] === ')') {
+                parens--;
+                if (parens === 0) { i++; break; }
+              }
+            }
+            const open = code.indexOf('{', i);
+            if (open < 0) return '';
+            let depth = 0;
+            for (let j = open; j < code.length; j++) {
+              if (code[j] === '{') depth++;
+              else if (code[j] === '}') { depth--; if (depth === 0) return code.slice(at, j + 1); }
+            }
+            return '';
+          }
+          function extractBetween(code, startSig, endSig) {
+            const start = code.indexOf(startSig);
+            if (start < 0) return '';
+            const end = code.indexOf(endSig, start + startSig.length);
+            return end < 0 ? '' : code.slice(start, end);
+          }
+          function countOccurrences(code, needle) {
+            let count = 0;
+            let at = 0;
+            while ((at = code.indexOf(needle, at)) >= 0) {
+              count++;
+              at += needle.length;
+            }
+            return count;
+          }
+
+          const pokemon = read('pokemon');
+          const nature = read('nature');
+          const modifier = read('modifier');
+          const modType = read('modType');
+          const challenge = read('challenge');
+
+          // ---- Core stat formula shape (scoped to calculateStats) ----
+          const calcBlock = extractMethod(pokemon, 'calculateStats(): void');
+          const baseBlock = extractMethod(pokemon, 'calculateBaseStats(): number[]');
+          const effectiveBlock = extractMethod(pokemon, 'getEffectiveStat(');
+
+          check('calculateStats method not found in pokemon.ts', calcBlock.length > 0);
+          check('calculateBaseStats method not found in pokemon.ts', baseBlock.length > 0);
+          check('getEffectiveStat method not found in pokemon.ts', effectiveBlock.length > 0);
+
+          check('HP formula no longer matches expected shape in pokemon.ts',
+            /Math\.floor\(\(2 \* baseStats\[s\] \+ this\.ivs\[s\]\) \* this\.level \* 0\.01\)/.test(calcBlock));
+          check('Non-HP +5 base addition missing in pokemon.ts',
+            /statHolder\.value \+= 5\b/.test(calcBlock));
+          check('Nature ceil/floor application missing in pokemon.ts',
+            /Math\[natureStatMultiplier\.value > 1 \? "ceil" : "floor"\]/.test(calcBlock));
+          check('Final stat clamp (>=1) changed in pokemon.ts',
+            /Phaser\.Math\.Clamp\(statHolder\.value, 1, Number\.MAX_SAFE_INTEGER\)/.test(calcBlock));
+
+          // ---- Application points and ordering ----
+          check('Species/evolution boosters no longer applied in getEffectiveStat',
+            /globalScene\.applyModifiers\(StatBoosterModifier,[^;\n]*statVal\)/.test(effectiveBlock));
+
+          const calcIncrementCount = countOccurrences(calcBlock, 'applyModifier(PokemonIncrementingStatModifier');
+          const calcNatureIdx = calcBlock.indexOf('applyModifier(PokemonNatureWeightModifier');
+          const calcLastIncrementIdx = calcBlock.lastIndexOf('applyModifier(PokemonIncrementingStatModifier');
+
+          check('Macho Brace no longer applied in both HP and non-HP calculateStats branches',
+            calcIncrementCount >= 2);
+          check('Soul Dew no longer applied inside calculateStats', calcNatureIdx >= 0);
+          check('Soul Dew must be applied before the non-HP Macho Brace increment',
+            calcNatureIdx >= 0 && calcLastIncrementIdx > calcNatureIdx);
+
+          const shuckleIdx = baseBlock.indexOf('applyModifiers(PokemonBaseStatTotalModifier');
+          const gateauIdx = baseBlock.indexOf('applyModifiers(PokemonBaseStatFlatModifier');
+          const vitaminIdx = baseBlock.indexOf('applyModifiers(BaseStatModifier');
+
+          check('Shuckle Juice moved out of calculateBaseStats', shuckleIdx >= 0);
+          check('Old Gateau moved out of calculateBaseStats', gateauIdx >= 0);
+          check('Vitamins moved out of calculateBaseStats', vitaminIdx >= 0);
+          check('Base stat modifiers no longer applied in Shuckle, Gateau, Vitamins order',
+            shuckleIdx >= 0 && gateauIdx > shuckleIdx && vitaminIdx > gateauIdx);
+          check('Macho Brace leaked into calculateBaseStats',
+            baseBlock.indexOf('PokemonIncrementingStatModifier') < 0);
+
+          // ---- Shuckle Juice (+5 HP, +10 others) ----
+          const shuckleClass = extractBlock(modifier, 'export class PokemonBaseStatTotalModifier extends');
+          check('PokemonBaseStatTotalModifier class not found in modifier.ts', shuckleClass.length > 0);
+          check('Shuckle Juice increment formula changed (HP half, others full)',
+            /i === 0 \? Math\.floor\(v \+ this\.statModifier \/ 2\) : Math\.floor\(v \+ this\.statModifier\)/.test(shuckleClass));
+
+          const shuckleTypeSection = extractBetween(modType, 'MYSTERY_ENCOUNTER_SHUCKLE_JUICE:', 'MYSTERY_ENCOUNTER_OLD_GATEAU:');
+          check('Shuckle Juice GOOD variant no longer uses +10 modifier',
+            /new PokemonBaseStatTotalModifierType\(10\)/.test(shuckleTypeSection));
+
+          // ---- Old Gateau (+20 to lower stat of each pair) ----
+          const gateauClass = extractBlock(modifier, 'export class PokemonBaseStatFlatModifier extends');
+          check('PokemonBaseStatFlatModifier class not found in modifier.ts', gateauClass.length > 0);
+          check('Old Gateau base stat bonus is no longer +20',
+            /const statModifier = 20;/.test(gateauClass));
+          check('Old Gateau no longer picks the lower of HP/Spd',
+            /baseStats\[Stat\.HP\] < baseStats\[Stat\.SPD\] \? Stat\.HP : Stat\.SPD/.test(gateauClass));
+          check('Old Gateau no longer picks the lower of Atk/SpAtk',
+            /baseStats\[Stat\.ATK\] < baseStats\[Stat\.SPATK\] \? Stat\.ATK : Stat\.SPATK/.test(gateauClass));
+          check('Old Gateau no longer picks the lower of Def/SpDef',
+            /baseStats\[Stat\.DEF\] < baseStats\[Stat\.SPDEF\] \? Stat\.DEF : Stat\.SPDEF/.test(gateauClass));
+
+          // ---- Macho Brace (post-nature, +2 HP / +1 other, x1.1/x1.05 at 50) ----
+          const machoClass = extractBlock(modifier, 'export class PokemonIncrementingStatModifier extends');
+          check('PokemonIncrementingStatModifier class not found in modifier.ts', machoClass.length > 0);
+          check('Macho Brace HP increment changed (should be +2 per stack)',
+            /statHolder\.value \+= 2 \* this\.stackCount;/.test(machoClass));
+          check('Macho Brace other-stat increment changed (should be +1 per stack)',
+            /statHolder\.value \+= this\.stackCount;/.test(machoClass));
+          check('Macho Brace max-stack bonus changed (should be x1.1 HP / x1.05 others)',
+            /statHolder\.value = Math\.floor\(statHolder\.value \* 1\.1\);/.test(machoClass) &&
+            /statHolder\.value = Math\.floor\(statHolder\.value \* 1\.05\);/.test(machoClass));
+          check('Macho Brace max stacks no longer 50',
+            /getMaxHeldItemCount\(_pokemon\?: Pokemon\): number \{\s*return 50;\s*\}/.test(machoClass));
+
+          // ---- Stat booster multiplies the effective stat ----
+          const statBoosterClass = extractBlock(modifier, 'export class StatBoosterModifier extends');
+          check('StatBoosterModifier class not found in modifier.ts', statBoosterClass.length > 0);
+          check('StatBoosterModifier no longer multiplies the effective stat',
+            /statValue\.value \*= this\.multiplier;/.test(statBoosterClass));
+
+          // ---- Vitamins (floor(base * (1 + 0.1*stacks)), max = IV) ----
+          const baseStatClass = extractBlock(modifier, 'export class BaseStatModifier extends');
+          check('BaseStatModifier class not found in modifier.ts', baseStatClass.length > 0);
+          check('Vitamin base-stat formula changed',
+            /Math\.floor\(baseStats\[this\.stat\] \* \(1 \+ this\.getStackCount\(\) \* 0\.1\)\)/.test(baseStatClass));
+          check('Vitamin max stacks no longer equals the stat IV',
+            /return pokemon\.ivs\[this\.stat\];/.test(baseStatClass));
+
+          // ---- Soul Dew (extra nature weight, max 10) ----
+          const soulDewClass = extractBlock(modifier, 'export class PokemonNatureWeightModifier extends');
+          check('PokemonNatureWeightModifier class not found in modifier.ts', soulDewClass.length > 0);
+          check('Soul Dew nature-weight formula changed',
+            /multiplier\.value \+= 0\.1 \* this\.getStackCount\(\) \* \(multiplier\.value > 1 \? 1 : -1\);/.test(soulDewClass));
+          check('Soul Dew max stacks no longer 10',
+            /getMaxHeldItemCount\(_pokemon: Pokemon\): number \{\s*return 10;\s*\}/.test(soulDewClass));
+
+          // ---- Eviolite (1.5x DEF/SPDEF on effective stat) ----
+          const evioliteSection = extractBetween(modType, 'EVIOLITE:', 'SOUL_DEW:');
+          check('Eviolite definition changed (should be 1.5x DEF/SPDEF)',
+            /new EvolutionStatBoosterModifier\(type, \(args\[0\] as Pokemon\)\.id, \[Stat\.DEF, Stat\.SPDEF\], 1\.5\)/.test(evioliteSection));
+
+          // ---- Species stat booster items (stats, multiplier, species) ----
           const speciesItems = [
             { key: 'LIGHT_BALL', stats: /stats: \[Stat\.ATK, Stat\.SPATK\]/, mult: /multiplier: 2,/, species: ['[SpeciesId.PIKACHU]'], exclude: ['RAICHU'], name: 'Light Ball' },
             { key: 'THICK_CLUB', stats: /stats: \[Stat\.ATK\]/, mult: /multiplier: 2,/, species: ['[SpeciesId.CUBONE, SpeciesId.MAROWAK, SpeciesId.ALOLA_MAROWAK]'], exclude: [], name: 'Thick Club' },
@@ -191,9 +243,12 @@ jobs:
             { key: 'DEEP_SEA_SCALE', stats: /stats: \[Stat\.SPDEF\]/, mult: /multiplier: 2,/, species: ['[SpeciesId.CLAMPERL]'], exclude: ['HUNTAIL'], name: 'Deep Sea Scale' },
             { key: 'DEEP_SEA_TOOTH', stats: /stats: \[Stat\.SPATK\]/, mult: /multiplier: 2,/, species: ['[SpeciesId.CLAMPERL]'], exclude: ['GOREBYSS'], name: 'Deep Sea Tooth' },
           ];
+          const speciesItemsBlock = extractBlock(modType, 'public static readonly items =');
+          check('SpeciesStatBoosterModifierTypeGenerator.items not found in modifier-type.ts', speciesItemsBlock.length > 0);
           for (const it of speciesItems) {
-            const blk = extractBlock(modType, `${it.key}: {`);
-            if (!blk) { warn(`Species item block not found in modifier-type.ts: ${it.name}`); continue; }
+            const blk = extractBlock(speciesItemsBlock, `${it.key}: {`);
+            check(`Species item block not found in modifier-type.ts: ${it.name}`, blk.length > 0);
+            if (!blk) continue;
             check(`${it.name} boosted stats changed`, it.stats.test(blk));
             check(`${it.name} multiplier changed`, it.mult.test(blk));
             check(`${it.name} species list changed`, it.species.every(s => blk.includes(s)));
@@ -202,44 +257,63 @@ jobs:
             }
           }
 
-          // ---- Nature ----
-          check('Nature boost no longer 10% (nature.ts)', /return 1\.1;/.test(nature));
-          check('Nature decrease no longer 10% (nature.ts)', /return 0\.9;/.test(nature));
+          // ---- Nature (scoped to getNatureStatMultiplier) ----
+          const natureFnBlock = extractMethod(nature, 'export function getNatureStatMultiplier(');
+          check('getNatureStatMultiplier not found in nature.ts', natureFnBlock.length > 0);
+          check('Nature boost no longer 10% (nature.ts)', /return 1\.1;/.test(natureFnBlock));
+          check('Nature decrease no longer 10% (nature.ts)', /return 0\.9;/.test(natureFnBlock));
 
-          // ---- Flip Stat rotation ----
+          // ---- Flip Stat rotation (scoped to FlipStatChallenge.applyFlipStat) ----
+          const flipClass = extractBlock(challenge, 'export class FlipStatChallenge extends');
+          const flipBlock = extractMethod(flipClass, 'applyFlipStat(');
+          check('FlipStatChallenge.applyFlipStat not found in challenge.ts',
+            flipClass.length > 0 && flipBlock.length > 0);
           check('Flip Stat rotation changed in challenge.ts',
-            /baseStats\[0\] = origStats\[5\];/.test(challenge) &&
-            /baseStats\[1\] = origStats\[4\];/.test(challenge) &&
-            /baseStats\[2\] = origStats\[3\];/.test(challenge) &&
-            /baseStats\[5\] = origStats\[0\];/.test(challenge));
+            /baseStats\[0\] = origStats\[5\];/.test(flipBlock) &&
+            /baseStats\[1\] = origStats\[4\];/.test(flipBlock) &&
+            /baseStats\[2\] = origStats\[3\];/.test(flipBlock) &&
+            /baseStats\[3\] = origStats\[2\];/.test(flipBlock) &&
+            /baseStats\[4\] = origStats\[1\];/.test(flipBlock) &&
+            /baseStats\[5\] = origStats\[0\];/.test(flipBlock));
 
           console.log(`[audit] ${warnings} warning(s)`);
           NODE
 
           WARN_COUNT=$(grep -c "^- \[ \]" "$AUDIT_WARN_FILE" || true)
           echo "warn_count=$WARN_COUNT" >> "$GITHUB_OUTPUT"
-          echo "✓ ${WARN_COUNT} warnings"
+          echo "${WARN_COUNT} warnings"
+          if [ "$WARN_COUNT" -gt 0 ]; then
+            {
+              echo "## Formula audit detected ${WARN_COUNT} warning(s)"
+              echo ""
+              cat "$AUDIT_WARN_FILE"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Formula audit passed with 0 warnings" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
-      - name: Open audit issue if warnings detected
+      - name: Open or update audit issue if warnings detected
         env:
           GH_TOKEN: ${{ github.token }}
           AUDIT_WARN_FILE: "${{ runner.temp }}/audit_warnings.md"
         run: |
           set -euxo pipefail
-          WARN_COUNT=$(grep -c "^- \[ \]" "$AUDIT_WARN_FILE" || true)
+          WARN_COUNT="${{ steps.audit.outputs.warn_count }}"
 
           if [ "$WARN_COUNT" -gt 0 ]; then
-            echo "⚠ $WARN_COUNT warnings found — creating issue"
+            echo "${WARN_COUNT} warnings found; creating or updating issue"
 
             DEX_SHA="unknown"
             if [ -f "data_version.txt" ]; then
               DEX_SHA=$(cat data_version.txt)
             fi
+            UPSTREAM_SHA=$(git -C pokerogue-main rev-parse HEAD)
 
             {
               echo "**Audit date:** $(date -u '+%Y-%m-%d %H:%M UTC')"
               echo "**Data version:** $DEX_SHA"
-              echo "**Upstream repo:** pagefaultgames/pokerogue (main)"
+              echo "**Upstream repo:** pagefaultgames/pokerogue (beta)"
+              echo "**Upstream commit:** \`$UPSTREAM_SHA\`"
               echo ""
               echo "The following potential changes were detected:"
               echo ""
@@ -251,10 +325,26 @@ jobs:
             } > "${AUDIT_WARN_FILE}.body"
 
             gh label create automated 2>/dev/null || true
-            gh issue create \
-              --title "Formula audit: $WARN_COUNT potential change(s) detected" \
-              --label "automated" \
-              --body-file "${AUDIT_WARN_FILE}.body"
+            EXISTING_ISSUE=$(gh issue list --label automated --state open --limit 100 --json number,title \
+              --jq '([.[] | select(.title | startswith("Formula audit:")) | .number][0]) // empty')
+            if [ -n "$EXISTING_ISSUE" ]; then
+              echo "Updating existing formula audit issue #$EXISTING_ISSUE"
+              gh issue edit "$EXISTING_ISSUE" \
+                --title "Formula audit: potential changes detected" \
+                --body-file "${AUDIT_WARN_FILE}.body"
+            else
+              echo "Opening new formula audit issue"
+              gh issue create \
+                --title "Formula audit: potential changes detected" \
+                --label "automated" \
+                --body-file "${AUDIT_WARN_FILE}.body"
+            fi
           else
-            echo "✓ All checks passed, no issues to create."
+            echo "All checks passed, no issues to create."
           fi
+
+      - name: Fail when formula audit warnings are detected
+        if: steps.audit.outputs.warn_count != '' && steps.audit.outputs.warn_count != '0'
+        run: |
+          echo "::error::Formula audit detected ${{ steps.audit.outputs.warn_count }} potential change(s). Review the audit issue or run log."
+          exit 1
