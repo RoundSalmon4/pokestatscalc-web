@@ -579,6 +579,25 @@ h4 small {
     cursor: pointer;
 }
 
+/* Site Footer */
+.site-footer {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 20px 4px;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.site-footer p {
+    margin-bottom: 6px;
+}
+
+.site-footer a {
+    color: #4ecdc4;
+}
+
 /* Status Bar */
 .status-bar {
     position: fixed;

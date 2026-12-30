@@ -1,7 +1,7 @@
 {
   "name": "pokerogue-stats-calculator",
   "version": "1.0.0",
-  "description": "PokéRogue Stats Calculator - Calculate Pokemon stats and IVs",
+  "description": "PokéRogue Stats Calculator - Calculate Pokémon stats and IVs",
   "scripts": {
     "deploy": "npx gh-pages -d website",
     "test": "node tests/formula.test.js"

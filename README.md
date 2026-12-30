@@ -6,7 +6,7 @@ A web-based calculator for calculating Pokémon stats and Individual Values (IVs
 
 - **Stat Calculation**: Calculate final stats from IVs, level, nature, vitamins, and held items
 - **IV Calculation**: Reverse-engineer IVs from actual stats and show the possible IV range whenever rounding makes multiple IVs produce the same stat
-- **Endless Mode Support**: Level cap up to 99,999
+- **Endless Mode Support**: Supports levels from 1 to 99,999
 - **Stat Modifiers**:
   - Flip Stat Challenge (rotates base stats)
   - Shuckle Juice (+5 HP, +10 to other base stats)
@@ -28,23 +28,35 @@ Open `index.html` directly in a browser.
 
 Changes pushed to `main` are served on GitHub Pages (the site builds from the `main` branch root). Data auto-updates are also committed to `main` by the `update-data.yml` workflow.
 
+### Tests
+
+Run the formula regression tests with:
+
+```sh
+npm test
+```
+
+The same command runs in CI on pull requests and pushes to `main`.
+
 ## Tech Stack
 
 - Vanilla JavaScript
 - CSS
 - HTML
 
-## Data Source
+## Data Sources
 
-Pokémon data is synced from the [PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex) via GitHub Actions. The exact upstream commit used is recorded in `data_version.txt`.
+Pokémon stat, type, ability, and evolution-line data is synced from [PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex) via GitHub Actions. The exact PokeRogue-Dex commit used is recorded in `data_version.txt`, and generated data files carry provenance headers.
+
+Evolution eligibility metadata (`canEvolve`) is generated from [pagefaultgames/pokerogue](https://github.com/pagefaultgames/pokerogue) (`beta`) during the data sync.
 
 ## Attributions
 
-Pokémon is © Nintendo / Creatures Inc. / GAME FREAK LLC. This is an unofficial fan project: Pokémon sprites and artwork remain the property of their original creators and are not affiliated with or endorsed by Nintendo, Creatures Inc., or GAME FREAK.
+Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc., and GAME FREAK inc. Pokémon sprites and artwork remain the property of their original creators. This is an unofficial fan project and is not affiliated with, endorsed by, or connected to Nintendo, Creatures Inc., or GAME FREAK inc.
 
-Pokémon data files and sprite images are synced from [Sandstormer/PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex) (AGPL-3.0), which derives its data from [pagefaultgames/pokerogue](https://github.com/pagefaultgames/pokerogue) (AGPL-3.0). Generated data files carry a provenance header noting the upstream source and commit.
+Pokémon game data and sprite images are synced from [Sandstormer/PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex) (AGPL-3.0), which derives them from [pagefaultgames/pokerogue](https://github.com/pagefaultgames/pokerogue). PokéRogue source code is licensed under AGPL-3.0-only; its documentation and assets are licensed under CC-BY-NC-SA-4.0 unless otherwise noted upstream. Asset rights remain with their original creators. Upstream sprite and artwork credits are maintained in the [PokéRogue CREDITS.md](https://github.com/pagefaultgames/pokerogue/blob/beta/CREDITS.md).
 
-This project's own code is released under the MIT License; the bundled data and sprites remain under their upstream licenses.
+This project's own code is released under the MIT License. The bundled third-party data and sprites remain under their upstream licenses. See [NOTICE](NOTICE) for the full attribution summary and the [LICENSES](LICENSES) directory for the upstream license texts.
 
 ## License
 
