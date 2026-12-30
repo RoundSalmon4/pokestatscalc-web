@@ -6,17 +6,30 @@ MIT License (see LICENSE).
 
 Third-party attributions and notices:
 
-* Pokémon © Nintendo / Creatures Inc. / GAME FREAK LLC.
-  Pokémon sprites and artwork are the property of their original creators and
-  are not affiliated with, endorsed by, or connected to Nintendo, Creatures Inc.,
-  or GAME FREAK.
+* Pokémon and Pokémon character names are trademarks of Nintendo, Creatures
+  Inc., and GAME FREAK inc. Pokémon sprites and artwork are the property of
+  their original creators. This project is not affiliated with, endorsed by, or
+  connected to Nintendo, Creatures Inc., or GAME FREAK inc.
 
-* The Pokémon data files and sprite images bundled with this project are synced
+* Pokémon game data and sprite images bundled with this project are synced
   from Sandstormer/PokeRogue-Dex (https://github.com/Sandstormer/PokeRogue-Dex),
-  licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), which in
-  turn derives its data from pagefaultgames/pokerogue
-  (https://github.com/pagefaultgames/pokerogue), also licensed under AGPL-3.0.
-  All asset rights are retained by their original creators.
+  licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). The
+  data and images derive from pagefaultgames/pokerogue
+  (https://github.com/pagefaultgames/pokerogue). PokéRogue source code is
+  licensed under AGPL-3.0-only; its documentation and assets are licensed under
+  CC-BY-NC-SA-4.0 unless otherwise noted upstream. Asset rights remain with
+  their original creators.
 
-* The upstream commit used for the bundled data is recorded in data_version.txt
-  and in the provenance header of the generated data files.
+* Evolution eligibility metadata (canEvolve) is generated from the
+  pagefaultgames/pokerogue beta branch.
+
+* Upstream sprite and artwork credits are maintained in the PokéRogue credits
+  file: https://github.com/pagefaultgames/pokerogue/blob/beta/CREDITS.md
+
+* The PokeRogue-Dex commit used for the bundled data is recorded in
+  data_version.txt and in the provenance header of the generated data files.
+
+Full third-party license texts are in the LICENSES directory:
+
+* LICENSES/AGPL-3.0-only.txt
+* LICENSES/CC-BY-NC-SA-4.0.txt
