@@ -36,7 +36,7 @@ Arbok,24,60,95,69,65,79,80,448,Poison,,"Intimidate, Shed Skin, Unnerve",Regenera
 Pikachu,25,35,55,40,50,50,90,320,Electric,,"Static, Lightning Rod",Transistor,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25
 Partner Pikachu,25,45,80,50,75,60,120,430,Electric,,"Static, Lightning Rod",Sturdy,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25-partner
 Cosplay Pikachu,25,45,80,50,75,60,120,430,Electric,,"Static, Lightning Rod",Costar,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25-cosplay
-Cool Cosplay Pikachu,25,45,80,50,75,60,120,430,Electric,,"Static, Lightning Rod",Iron Fist,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25-cool-cosplay
+Cool Cosplay Pikachu,25,45,80,50,75,60,120,430,Electric,,"Static, Lightning Rod",Steely Spirit,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25-cool-cosplay
 Beauty Cosplay Pikachu,25,45,80,50,75,60,120,430,Electric,,"Static, Lightning Rod",Queenly Majesty,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25-beauty-cosplay
 Cute Cosplay Pikachu,25,45,80,50,75,60,120,430,Electric,,"Static, Lightning Rod",Misty Surge,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25-cute-cosplay
 Smart Cosplay Pikachu,25,45,80,50,75,60,120,430,Electric,,"Static, Lightning Rod",Tinted Lens,"Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",25-smart-cosplay
@@ -115,7 +115,7 @@ Dewgong,87,90,70,80,70,95,70,475,Water,Ice,"Thick Fat, Hydration, Ice Body",Wate
 Grimer,88,80,80,50,40,50,25,325,Poison,,"Stench, Sticky Hold, Poison Touch",Water Absorb,"Grimer, Muk",88
 Muk,89,105,105,75,65,100,50,500,Poison,,"Stench, Sticky Hold, Poison Touch",Water Absorb,"Grimer, Muk",89
 Shellder,90,30,65,100,45,25,40,305,Water,,"Shell Armor, Skill Link, Overcoat",Sturdy,"Shellder, Cloyster",90
-Cloyster,91,50,95,180,85,45,70,525,Water,Ice,"Shell Armor, Skill Link, Overcoat",Ice Scales,"Shellder, Cloyster",91
+Cloyster,91,50,95,180,85,45,70,525,Water,Ice,"Shell Armor, Skill Link, Overcoat",Sturdy,"Shellder, Cloyster",91
 Gastly,92,30,35,30,100,35,80,310,Ghost,Poison,Levitate,Prankster,"Gastly, Haunter, Gengar, Mega Gengar, Gigantamax Gengar",92
 Haunter,93,45,50,45,115,55,95,405,Ghost,Poison,Levitate,Prankster,"Gastly, Haunter, Gengar, Mega Gengar, Gigantamax Gengar",93
 Gengar,94,60,65,60,130,75,110,500,Ghost,Poison,Cursed Body,Levitate,"Gastly, Haunter, Gengar, Mega Gengar, Gigantamax Gengar",94
@@ -126,7 +126,7 @@ Drowzee,96,60,48,45,43,90,42,328,Psychic,,"Insomnia, Forewarn, Inner Focus",Magi
 Hypno,97,85,73,70,73,115,67,483,Psychic,,"Insomnia, Forewarn, Inner Focus",Magician,"Drowzee, Hypno",97
 Krabby,98,30,105,90,25,25,50,325,Water,,"Hyper Cutter, Shell Armor, Sheer Force",Unburden,"Krabby, Kingler, Gigantamax Kingler",98
 Kingler,99,55,130,115,50,50,75,475,Water,,"Hyper Cutter, Shell Armor, Sheer Force",Unburden,"Krabby, Kingler, Gigantamax Kingler",99
-Gigantamax Kingler,99,92,145,140,60,65,73,575,Water,,Tough Claws,Unburden,"Krabby, Kingler, Gigantamax Kingler",99-gigantamax
+Gigantamax Kingler,99,90,145,140,60,70,70,575,Water,,Tough Claws,Unburden,"Krabby, Kingler, Gigantamax Kingler",99-gigantamax
 Voltorb,100,40,30,50,55,55,100,330,Electric,,"Soundproof, Static, Aftermath",Transistor,"Voltorb, Electrode",100
 Electrode,101,60,50,70,80,80,150,490,Electric,,"Soundproof, Static, Aftermath",Transistor,"Voltorb, Electrode",101
 Exeggcute,102,60,40,80,60,45,40,325,Grass,Psychic,"Chlorophyll, Harvest",Ripen,"Exeggcute, Exeggutor, Alola Exeggutor",102
@@ -179,7 +179,7 @@ Kabutops,141,60,115,105,65,70,80,495,Rock,Water,"Swift Swim, Battle Armor, Weak 
 Aerodactyl,142,80,105,65,60,75,130,515,Rock,Flying,"Rock Head, Pressure, Unnerve",Intimidate,"Aerodactyl, Mega Aerodactyl",142
 Mega Aerodactyl,142,80,135,85,70,95,150,615,Rock,Flying,Tough Claws,Rocky Payload,"Aerodactyl, Mega Aerodactyl",142-mega
 Snorlax,143,160,110,65,65,110,30,540,Normal,,"Immunity, Thick Fat, Gluttony",Cheek Pouch,"Snorlax, Gigantamax Snorlax, Munchlax",143
-Gigantamax Snorlax,143,210,130,65,85,120,30,640,Normal,,Harvest,Ripen,"Snorlax, Gigantamax Snorlax, Munchlax",143-gigantamax
+Gigantamax Snorlax,143,210,120,65,115,120,10,640,Normal,,Harvest,Gluttony,"Snorlax, Gigantamax Snorlax, Munchlax",143-gigantamax
 Articuno,144,90,85,100,95,125,85,580,Ice,Flying,"Pressure, Snow Cloak",Snow Warning,Articuno,144
 Zapdos,145,90,90,85,125,90,100,580,Electric,Flying,"Pressure, Static",Drizzle,Zapdos,145
 Moltres,146,90,100,90,125,85,90,580,Fire,Flying,"Pressure, Flame Body",Drought,Moltres,146
@@ -296,8 +296,8 @@ Magcargo,219,60,50,120,90,80,30,430,Fire,Rock,"Magma Armor, Flame Body, Weak Arm
 Swinub,220,50,50,40,30,30,50,250,Ice,Ground,"Oblivious, Snow Cloak, Thick Fat",Unaware,"Swinub, Piloswine, Mamoswine",220
 Piloswine,221,100,100,80,60,60,50,450,Ice,Ground,"Oblivious, Snow Cloak, Thick Fat",Unaware,"Swinub, Piloswine, Mamoswine",221
 Corsola,222,65,55,95,65,95,35,410,Water,Rock,"Hustle, Natural Cure, Regenerator",Storm Drain,Corsola,222
-Remoraid,223,35,65,35,65,35,65,300,Water,,"Hustle, Sniper, Moody",Simple,"Remoraid, Octillery",223
-Octillery,224,75,105,75,105,75,45,480,Water,,"Suction Cups, Sniper, Moody",Simple,"Remoraid, Octillery",224
+Remoraid,223,35,65,35,65,35,65,300,Water,,"Hustle, Sniper, Moody",Special Order,"Remoraid, Octillery",223
+Octillery,224,75,105,75,105,75,45,480,Water,,"Suction Cups, Sniper, Moody",Special Order,"Remoraid, Octillery",224
 Delibird,225,45,55,45,65,45,75,330,Ice,Flying,"Vital Spirit, Hustle, Insomnia",Huge Power,Delibird,225
 Mantine,226,85,40,70,80,140,70,485,Water,Flying,"Swift Swim, Water Absorb, Water Veil",Unaware,"Mantine, Mantyke",226
 Skarmory,227,65,80,140,40,70,70,465,Steel,Flying,"Keen Eye, Sturdy, Weak Armor",Tough Claws,"Skarmory, Mega Skarmory",227
@@ -578,8 +578,8 @@ Carnivine,455,74,100,72,90,72,46,454,Grass,,Levitate,Arena Trap,Carnivine,455
 Finneon,456,49,49,56,49,61,66,330,Water,,"Swift Swim, Storm Drain, Water Veil",Water Bubble,"Finneon, Lumineon",456
 Lumineon,457,69,69,76,69,86,91,460,Water,,"Swift Swim, Storm Drain, Water Veil",Water Bubble,"Finneon, Lumineon",457
 Mantyke,458,45,20,50,60,120,50,345,Water,Flying,"Swift Swim, Water Absorb, Water Veil",Unaware,"Mantine, Mantyke",458
-Snover,459,60,62,50,62,60,40,334,Grass,Ice,"Snow Warning, Soundproof",Slush Rush,"Snover, Abomasnow, Mega Abomasnow",459
-Abomasnow,460,90,92,75,92,85,60,494,Grass,Ice,"Snow Warning, Soundproof",Slush Rush,"Snover, Abomasnow, Mega Abomasnow",460
+Snover,459,60,62,50,62,60,40,334,Grass,Ice,"Snow Warning, Soundproof",Ice Body,"Snover, Abomasnow, Mega Abomasnow",459
+Abomasnow,460,90,92,75,92,85,60,494,Grass,Ice,"Snow Warning, Soundproof",Ice Body,"Snover, Abomasnow, Mega Abomasnow",460
 Mega Abomasnow,460,90,132,105,132,105,30,594,Grass,Ice,Snow Warning,Grassy Surge,"Snover, Abomasnow, Mega Abomasnow",460-mega
 Weavile,461,70,120,65,45,85,125,510,Dark,Ice,"Pressure, Pickpocket",Tough Claws,"Sneasel, Weavile",461
 Magnezone,462,70,70,115,130,90,60,535,Electric,Steel,"Magnet Pull, Sturdy, Analytic",Levitate,"Magnemite, Magneton, Magnezone",462
@@ -592,7 +592,7 @@ Togekiss,468,85,50,95,120,115,80,545,Fairy,Flying,"Hustle, Serene Grace, Super L
 Yanmega,469,86,76,86,116,56,95,515,Bug,Flying,"Speed Boost, Tinted Lens, Frisk",Sheer Force,"Yanma, Yanmega",469
 Leafeon,470,65,110,130,60,65,95,525,Grass,,"Leaf Guard, Chlorophyll",Grassy Surge,"Eevee, Partner Eevee, Gigantamax Eevee, Vaporeon, Jolteon, Flareon, Espeon, Umbreon, Leafeon, Glaceon, Sylveon",470
 Glaceon,471,65,60,110,130,95,65,525,Ice,,"Snow Cloak, Ice Body",Snow Warning,"Eevee, Partner Eevee, Gigantamax Eevee, Vaporeon, Jolteon, Flareon, Espeon, Umbreon, Leafeon, Glaceon, Sylveon",471
-Gliscor,472,75,95,125,45,75,95,510,Ground,Flying,"Hyper Cutter, Sand Veil, Poison Heal",Toxic Boost,"Gligar, Gliscor",472
+Gliscor,472,75,95,125,45,75,95,510,Ground,Flying,"Hyper Cutter, Sand Veil, Poison Heal",Tough Claws,"Gligar, Gliscor",472
 Mamoswine,473,110,130,80,70,60,80,530,Ice,Ground,"Oblivious, Snow Cloak, Thick Fat",Slush Rush,"Swinub, Piloswine, Mamoswine",473
 Porygon-Z,474,85,80,70,135,75,90,535,Normal,,"Adaptability, Download, Analytic",Protean,"Porygon, Porygon2, Porygon-Z",474
 Gallade,475,68,125,65,65,115,80,518,Psychic,Fighting,"Steadfast, Sharpness, Justified",Neuroforce,"Ralts, Kirlia, Gardevoir, Mega Gardevoir, Gallade, Mega Gallade",475
@@ -615,7 +615,7 @@ Origin Dialga,483,100,100,120,150,120,90,680,Steel,Dragon,"Pressure, Telepathy",
 Palkia,484,90,120,100,150,120,100,680,Water,Dragon,"Pressure, Telepathy",Berserk,"Palkia, Origin Palkia",484
 Origin Palkia,484,90,100,100,150,120,120,680,Water,Dragon,"Pressure, Telepathy",Berserk,"Palkia, Origin Palkia",484-origin
 Heatran,485,91,90,106,130,106,77,600,Fire,Steel,"Flash Fire, Flame Body",Filter,"Heatran, Mega Heatran",485
-Mega Heatran,485,91,120,106,175,141,67,700,Fire,Steel,Flash Fire,Filter,"Heatran, Mega Heatran",485-mega
+Mega Heatran,485,91,120,106,175,141,67,700,Fire,Steel,Water Compaction,Filter,"Heatran, Mega Heatran",485-mega
 Regigigas,486,110,160,110,80,110,100,670,Normal,,"Slow Start, Normalize",Scrappy,Regigigas,486
 Altered Giratina,487,150,100,120,100,120,90,680,Ghost,Dragon,"Pressure, Telepathy",Shadow Shield,"Altered Giratina, Origin Giratina",487-altered
 Origin Giratina,487,150,120,100,120,100,90,680,Ghost,Dragon,Levitate,Shadow Shield,"Altered Giratina, Origin Giratina",487-origin
@@ -800,8 +800,8 @@ Vullaby,629,70,55,75,45,65,60,370,Dark,Flying,"Big Pecks, Overcoat, Weak Armor",
 Mandibuzz,630,110,65,105,55,95,80,510,Dark,Flying,"Big Pecks, Overcoat, Weak Armor",Thick Fat,"Vullaby, Mandibuzz",630
 Heatmor,631,85,97,66,105,66,65,484,Fire,,"Gluttony, Flash Fire, White Smoke",Spicy Spray,Heatmor,631
 Durant,632,58,109,112,48,48,109,484,Bug,Steel,"Swarm, Hustle, Truant",Compound Eyes,Durant,632
-Deino,633,52,65,50,45,50,38,300,Dark,Dragon,Hustle,No Guard,"Deino, Zweilous, Hydreigon",633
-Zweilous,634,72,85,70,65,70,58,420,Dark,Dragon,Hustle,No Guard,"Deino, Zweilous, Hydreigon",634
+Deino,633,52,65,50,45,50,38,300,Dark,Dragon,Hustle,Sheer Force,"Deino, Zweilous, Hydreigon",633
+Zweilous,634,72,85,70,65,70,58,420,Dark,Dragon,Hustle,Sheer Force,"Deino, Zweilous, Hydreigon",634
 Hydreigon,635,92,105,90,125,90,98,600,Dark,Dragon,Levitate,Parental Bond,"Deino, Zweilous, Hydreigon",635
 Larvesta,636,55,85,55,50,55,60,360,Bug,Fire,"Flame Body, Swarm",Flash Fire,"Larvesta, Volcarona",636
 Volcarona,637,85,60,65,135,105,100,550,Bug,Fire,"Flame Body, Swarm",Flash Fire,"Larvesta, Volcarona",637
@@ -817,8 +817,8 @@ Zekrom,644,100,150,120,120,100,90,680,Dragon,Electric,Teravolt,Hadron Engine,Zek
 Incarnate Landorus,645,89,125,90,115,80,101,600,Ground,Flying,"Sand Force, Sheer Force",Storm Drain,"Incarnate Landorus, Therian Landorus",645-incarnate
 Therian Landorus,645,89,145,90,105,80,91,600,Ground,Flying,Intimidate,Storm Drain,"Incarnate Landorus, Therian Landorus",645-therian
 Kyurem,646,125,130,90,130,90,95,660,Dragon,Ice,Pressure,Snow Warning,"Kyurem, Black Kyurem, White Kyurem",646
-Black Kyurem,646,125,170,100,120,90,95,700,Dragon,Ice,Teravolt,Hadron Engine,"Kyurem, Black Kyurem, White Kyurem",646-black
-White Kyurem,646,125,120,90,170,100,95,700,Dragon,Ice,Turboblaze,Orichalcum Pulse,"Kyurem, Black Kyurem, White Kyurem",646-white
+Black Kyurem,646,125,170,100,120,90,95,700,Dragon,Ice,Teravolt,Snow Warning,"Kyurem, Black Kyurem, White Kyurem",646-black
+White Kyurem,646,125,120,90,170,100,95,700,Dragon,Ice,Turboblaze,Snow Warning,"Kyurem, Black Kyurem, White Kyurem",646-white
 Ordinary Keldeo,647,91,72,90,129,90,108,580,Water,Fighting,Justified,Grim Neigh,"Ordinary Keldeo, Resolute Keldeo",647-ordinary
 Resolute Keldeo,647,91,72,90,129,90,108,580,Water,Fighting,Justified,Grim Neigh,"Ordinary Keldeo, Resolute Keldeo",647-resolute
 Aria Meloetta,648,100,77,77,128,128,90,600,Normal,Psychic,Serene Grace,Punk Rock,"Aria Meloetta, Pirouette Meloetta",648-aria
@@ -952,9 +952,9 @@ Slurpuff,685,82,80,86,85,75,72,480,Fairy,,"Sweet Veil, Unburden",Ripen,"Swirlix,
 Inkay,686,53,54,53,37,46,45,288,Dark,Psychic,"Contrary, Suction Cups, Infiltrator",Gooey,"Inkay, Malamar, Mega Malamar",686
 Malamar,687,86,92,88,68,75,73,482,Dark,Psychic,"Contrary, Suction Cups, Infiltrator",Psychic Surge,"Inkay, Malamar, Mega Malamar",687
 Mega Malamar,687,86,102,88,98,120,88,582,Dark,Psychic,Contrary,Psychic Surge,"Inkay, Malamar, Mega Malamar",687-mega
-Binacle,688,42,52,67,39,56,50,306,Rock,Water,"Tough Claws, Sniper, Pickpocket",Sap Sipper,"Binacle, Barbaracle, Mega Barbaracle",688
-Barbaracle,689,72,105,115,54,86,68,500,Rock,Water,"Tough Claws, Sniper, Pickpocket",Sap Sipper,"Binacle, Barbaracle, Mega Barbaracle",689
-Mega Barbaracle,689,72,140,130,64,106,88,600,Rock,Fighting,Tough Claws,No Guard,"Binacle, Barbaracle, Mega Barbaracle",689-mega
+Binacle,688,42,52,67,39,56,50,306,Rock,Water,"Tough Claws, Sniper, Pickpocket",Compound Eyes,"Binacle, Barbaracle, Mega Barbaracle",688
+Barbaracle,689,72,105,115,54,86,68,500,Rock,Water,"Tough Claws, Sniper, Pickpocket",Compound Eyes,"Binacle, Barbaracle, Mega Barbaracle",689
+Mega Barbaracle,689,72,140,130,64,106,88,600,Rock,Fighting,Tough Claws,Compound Eyes,"Binacle, Barbaracle, Mega Barbaracle",689-mega
 Skrelp,690,50,60,60,60,60,30,320,Poison,Water,"Poison Point, Poison Touch, Adaptability",Water Bubble,"Skrelp, Dragalge, Mega Dragalge",690
 Dragalge,691,65,75,90,97,123,44,494,Poison,Dragon,"Poison Point, Poison Touch, Adaptability",Toxic Chain,"Skrelp, Dragalge, Mega Dragalge",691
 Mega Dragalge,691,65,85,105,132,163,44,594,Poison,Dragon,Regenerator,Adaptability,"Skrelp, Dragalge, Mega Dragalge",691-mega
@@ -1180,8 +1180,8 @@ Gigantamax Coalossal,839,140,100,132,95,100,43,610,Rock,Fire,Steam Engine,Solid 
 Applin,840,40,40,80,40,40,20,260,Grass,Dragon,"Ripen, Gluttony, Bulletproof",Sturdy,"Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",840
 Flapple,841,70,110,80,95,60,70,485,Grass,Dragon,"Ripen, Gluttony, Hustle",No Guard,"Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",841
 Gigantamax Flapple,841,100,125,90,105,70,95,585,Grass,Dragon,Hustle,No Guard,"Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",841-gigantamax
-Appletun,842,110,85,80,100,80,30,485,Grass,Dragon,"Ripen, Gluttony, Thick Fat",Well-Baked Body,"Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",842
-Gigantamax Appletun,842,150,100,95,115,95,30,585,Grass,Dragon,Thick Fat,Well-Baked Body,"Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",842-gigantamax
+Appletun,842,110,85,80,100,80,30,485,Grass,Dragon,"Ripen, Gluttony, Thick Fat",Harvest,"Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",842
+Gigantamax Appletun,842,150,100,95,115,95,30,585,Grass,Dragon,Thick Fat,Harvest,"Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",842-gigantamax
 Silicobra,843,52,57,75,35,50,46,315,Ground,,"Sand Spit, Shed Skin, Sand Veil",Sand Rush,"Silicobra, Sandaconda, Gigantamax Sandaconda",843
 Sandaconda,844,72,107,125,65,70,71,510,Ground,,"Sand Spit, Shed Skin, Sand Veil",Sand Rush,"Silicobra, Sandaconda, Gigantamax Sandaconda",844
 Gigantamax Sandaconda,844,102,137,140,70,80,81,610,Ground,,Sand Spit,Sand Rush,"Silicobra, Sandaconda, Gigantamax Sandaconda",844-gigantamax
@@ -1196,21 +1196,21 @@ Low-Key Toxtricity,849,75,98,70,114,70,75,502,Electric,Poison,"Punk Rock, Minus,
 Gigantamax Toxtricity,849,114,105,82,137,82,82,602,Electric,Poison,Punk Rock,Electric Surge,"Toxel, Amped Toxtricity, Low-Key Toxtricity, Gigantamax Toxtricity",849-gigantamax
 Sizzlipede,850,50,65,45,50,50,45,305,Fire,Bug,"Flash Fire, White Smoke, Flame Body",Hustle,"Sizzlipede, Centiskorch, Gigantamax Centiskorch",850
 Centiskorch,851,100,115,65,90,90,65,525,Fire,Bug,"Flash Fire, White Smoke, Flame Body",Hustle,"Sizzlipede, Centiskorch, Gigantamax Centiskorch",851
-Gigantamax Centiskorch,851,130,125,75,94,100,101,625,Fire,Bug,Flash Fire,Hustle,"Sizzlipede, Centiskorch, Gigantamax Centiskorch",851-gigantamax
+Gigantamax Centiskorch,851,130,125,70,95,100,105,625,Fire,Bug,Flash Fire,Hustle,"Sizzlipede, Centiskorch, Gigantamax Centiskorch",851-gigantamax
 Clobbopus,852,50,68,60,50,50,32,310,Fighting,,"Limber, Technician",Water Bubble,"Clobbopus, Grapploct",852
 Grapploct,853,80,118,90,70,80,42,480,Fighting,,"Limber, Technician",Water Bubble,"Clobbopus, Grapploct",853
-Phony Sinistea,854,40,45,45,74,54,50,308,Ghost,,"Weak Armor, Cursed Body",Water Absorb,"Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",854
+Phony Sinistea,854,40,45,45,74,54,50,308,Ghost,,"Weak Armor, Cursed Body",Sturdy,"Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",854
 Antique Sinistea,854,40,45,45,74,54,50,308,Ghost,,"Weak Armor, Cursed Body",Sturdy,"Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",854
-Phony Polteageist,855,60,65,65,134,114,70,508,Ghost,,"Weak Armor, Cursed Body",Water Absorb,"Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",855
+Phony Polteageist,855,60,65,65,134,114,70,508,Ghost,,"Weak Armor, Cursed Body",Sturdy,"Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",855
 Antique Polteageist,855,60,65,65,134,114,70,508,Ghost,,"Weak Armor, Cursed Body",Sturdy,"Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",855
 Hatenna,856,42,30,45,56,53,39,265,Psychic,,"Healer, Anticipation, Magic Bounce",Fairy Aura,"Hatenna, Hattrem, Hatterene, Gigantamax Hatterene",856
 Hattrem,857,57,40,65,86,73,49,370,Psychic,,"Healer, Anticipation, Magic Bounce",Fairy Aura,"Hatenna, Hattrem, Hatterene, Gigantamax Hatterene",857
 Hatterene,858,57,90,95,136,103,29,510,Psychic,Fairy,"Healer, Anticipation, Magic Bounce",Fairy Aura,"Hatenna, Hattrem, Hatterene, Gigantamax Hatterene",858
-Gigantamax Hatterene,858,87,100,110,146,118,49,610,Psychic,Fairy,Magic Bounce,Fairy Aura,"Hatenna, Hattrem, Hatterene, Gigantamax Hatterene",858-gigantamax
+Gigantamax Hatterene,858,87,110,110,146,118,39,610,Psychic,Fairy,Magic Bounce,Fairy Aura,"Hatenna, Hattrem, Hatterene, Gigantamax Hatterene",858-gigantamax
 Impidimp,859,45,45,30,55,40,50,265,Dark,Fairy,"Prankster, Frisk, Pickpocket",Intimidate,"Impidimp, Morgrem, Grimmsnarl, Gigantamax Grimmsnarl",859
 Morgrem,860,65,60,45,75,55,70,370,Dark,Fairy,"Prankster, Frisk, Pickpocket",Intimidate,"Impidimp, Morgrem, Grimmsnarl, Gigantamax Grimmsnarl",860
 Grimmsnarl,861,95,120,65,95,75,60,510,Dark,Fairy,"Prankster, Frisk, Pickpocket",Intimidate,"Impidimp, Morgrem, Grimmsnarl, Gigantamax Grimmsnarl",861
-Gigantamax Grimmsnarl,861,130,138,75,110,92,65,610,Dark,Fairy,Prankster,Intimidate,"Impidimp, Morgrem, Grimmsnarl, Gigantamax Grimmsnarl",861-gigantamax
+Gigantamax Grimmsnarl,861,130,140,75,105,90,70,610,Dark,Fairy,Prankster,Intimidate,"Impidimp, Morgrem, Grimmsnarl, Gigantamax Grimmsnarl",861-gigantamax
 Obstagoon,862,93,90,101,60,81,95,520,Dark,Normal,"Reckless, Guts, Defiant",Poison Heal,"Obstagoon, Galar Zigzagoon, Galar Linoone",862
 Perrserker,863,70,110,100,50,60,50,440,Steel,,"Battle Armor, Tough Claws, Steely Spirit",Unburden,"Perrserker, Galar Meowth",863
 Cursola,864,60,95,50,145,130,30,510,Ghost,,"Weak Armor, Perish Body",Shadow Shield,"Cursola, Galar Corsola",864
@@ -1227,7 +1227,7 @@ Salted Cream Alcremie,869,65,60,75,110,121,64,495,Fairy,,"Sweet Veil, Aroma Veil
 Ruby Swirl Alcremie,869,65,60,75,110,121,64,495,Fairy,,"Sweet Veil, Aroma Veil",Regenerator,"Milcery, Vanilla Cream Alcremie, Ruby Cream Alcremie, Matcha Cream Alcremie, Mint Cream Alcremie, Lemon Cream Alcremie, Salted Cream Alcremie, Ruby Swirl Alcremie, Caramel Swirl Alcremie, Rainbow Swirl Alcremie, Gigantamax Alcremie",869-ruby-swirl
 Caramel Swirl Alcremie,869,65,60,75,110,121,64,495,Fairy,,"Sweet Veil, Aroma Veil",Regenerator,"Milcery, Vanilla Cream Alcremie, Ruby Cream Alcremie, Matcha Cream Alcremie, Mint Cream Alcremie, Lemon Cream Alcremie, Salted Cream Alcremie, Ruby Swirl Alcremie, Caramel Swirl Alcremie, Rainbow Swirl Alcremie, Gigantamax Alcremie",869-caramel-swirl
 Rainbow Swirl Alcremie,869,65,60,75,110,121,64,495,Fairy,,"Sweet Veil, Aroma Veil",Regenerator,"Milcery, Vanilla Cream Alcremie, Ruby Cream Alcremie, Matcha Cream Alcremie, Mint Cream Alcremie, Lemon Cream Alcremie, Salted Cream Alcremie, Ruby Swirl Alcremie, Caramel Swirl Alcremie, Rainbow Swirl Alcremie, Gigantamax Alcremie",869-rainbow-swirl
-Gigantamax Alcremie,869,105,70,85,130,141,64,595,Fairy,,Misty Surge,Regenerator,"Milcery, Vanilla Cream Alcremie, Ruby Cream Alcremie, Matcha Cream Alcremie, Mint Cream Alcremie, Lemon Cream Alcremie, Salted Cream Alcremie, Ruby Swirl Alcremie, Caramel Swirl Alcremie, Rainbow Swirl Alcremie, Gigantamax Alcremie",869-gigantamax
+Gigantamax Alcremie,869,110,60,85,135,141,64,595,Fairy,,Misty Surge,Regenerator,"Milcery, Vanilla Cream Alcremie, Ruby Cream Alcremie, Matcha Cream Alcremie, Mint Cream Alcremie, Lemon Cream Alcremie, Salted Cream Alcremie, Ruby Swirl Alcremie, Caramel Swirl Alcremie, Rainbow Swirl Alcremie, Gigantamax Alcremie",869-gigantamax
 Falinks,870,65,100,100,70,60,75,470,Fighting,,"Battle Armor, Defiant",Dauntless Shield,"Falinks, Mega Falinks",870
 Mega Falinks,870,65,135,135,70,65,100,570,Fighting,,Defiant,Dauntless Shield,"Falinks, Mega Falinks",870-mega
 Pincurchin,871,48,101,95,91,85,15,435,Electric,,"Lightning Rod, Electric Surge",Electromorphosis,Pincurchin,871
@@ -1269,7 +1269,7 @@ Regieleki,894,80,100,50,100,50,200,580,Electric,,Transistor,Electric Surge,Regie
 Regidrago,895,200,100,50,100,50,80,580,Dragon,,Dragon’s Maw,Multiscale,Regidrago,895
 Glastrier,896,100,145,130,65,110,30,580,Ice,,Chilling Neigh,Filter,Glastrier,896
 Spectrier,897,100,65,60,145,80,130,580,Ghost,,Grim Neigh,Dazzling,Spectrier,897
-Calyrex,898,100,80,80,80,80,80,500,Psychic,Grass,Unnerve,Harvest,"Calyrex, Ice Calyrex, Shadow Calyrex",898
+Calyrex,898,100,80,80,80,80,80,500,Psychic,Grass,Unnerve,Battle Bond,"Calyrex, Ice Calyrex, Shadow Calyrex",898
 Ice Calyrex,898,100,165,150,85,130,50,680,Psychic,Ice,As One Glastrier,Filter,"Calyrex, Ice Calyrex, Shadow Calyrex",898-ice
 Shadow Calyrex,898,100,85,80,165,100,150,680,Psychic,Ghost,As One Spectrier,Dazzling,"Calyrex, Ice Calyrex, Shadow Calyrex",898-shadow
 Wyrdeer,899,103,105,72,105,75,65,525,Normal,Psychic,"Intimidate, Frisk, Sap Sipper",Speed Boost,"Stantler, Wyrdeer",899
@@ -1369,9 +1369,9 @@ Dondozo,977,150,100,115,65,65,35,530,Water,,"Unaware, Oblivious, Water Veil",Dra
 Curly Tatsugiri,978,68,50,60,120,95,82,475,Dragon,Water,"Commander, Storm Drain",Friend Guard,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-curly
 Droopy Tatsugiri,978,68,50,60,120,95,82,475,Dragon,Water,"Commander, Storm Drain",Friend Guard,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-droopy
 Stretchy Tatsugiri,978,68,50,60,120,95,82,475,Dragon,Water,"Commander, Storm Drain",Friend Guard,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-stretchy
-Mega Curly Tatsugiri,978,68,65,90,135,125,92,575,Dragon,Water,Storm Drain,Parental Bond,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-mega-curly
-Mega Droopy Tatsugiri,978,68,65,90,135,125,92,575,Dragon,Water,Storm Drain,Parental Bond,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-mega-droopy
-Mega Stretchy Tatsugiri,978,68,65,90,135,125,92,575,Dragon,Water,Storm Drain,Parental Bond,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-mega-stretchy
+Mega Curly Tatsugiri,978,68,65,90,135,125,92,575,Dragon,Water,Special Order,Supreme Overlord,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-mega-curly
+Mega Droopy Tatsugiri,978,68,65,90,135,125,92,575,Dragon,Water,Special Order,Supreme Overlord,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-mega-droopy
+Mega Stretchy Tatsugiri,978,68,65,90,135,125,92,575,Dragon,Water,Special Order,Supreme Overlord,"Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",978-mega-stretchy
 Annihilape,979,110,115,80,50,90,90,535,Fighting,Ghost,"Vital Spirit, Inner Focus, Defiant",Iron Fist,"Mankey, Primeape, Annihilape",979
 Clodsire,980,130,75,60,45,100,20,430,Poison,Ground,"Poison Point, Water Absorb, Unaware",Thick Fat,"Clodsire, Paldea Wooper",980
 Farigiraf,981,120,90,70,110,70,60,520,Normal,Psychic,"Cud Chew, Armor Tail, Sap Sipper",Parental Bond,"Girafarig, Farigiraf",981
@@ -1458,7 +1458,7 @@ Mega Eternal Floette,2670,74,85,87,155,148,102,651,Fairy,,Fairy Aura,Magic Guard
 Galar Meowth,4052,50,65,55,40,40,40,290,Steel,,"Pickup, Tough Claws, Unnerve",Unburden,"Perrserker, Galar Meowth",4052
 Galar Ponyta,4077,50,85,55,65,65,90,410,Psychic,,"Run Away, Pastel Veil, Anticipation",Chilling Neigh,"Galar Ponyta, Galar Rapidash",4077
 Galar Rapidash,4078,65,100,70,80,80,105,500,Psychic,Fairy,"Run Away, Pastel Veil, Anticipation",Chilling Neigh,"Galar Ponyta, Galar Rapidash",4078
-Galar Slowpoke,4079,90,65,65,40,40,15,315,Psychic,,"Gluttony, Own Tempo, Regenerator",Oblivious,"Galar Slowpoke, Galar Slowbro, Galar Slowking",4079
+Galar Slowpoke,4079,90,65,65,40,40,15,315,Psychic,,"Gluttony, Own Tempo, Regenerator",Lingering Aroma,"Galar Slowpoke, Galar Slowbro, Galar Slowking",4079
 Galar Slowbro,4080,95,100,95,100,70,30,490,Poison,Psychic,"Quick Draw, Own Tempo, Regenerator",Neuroforce,"Galar Slowpoke, Galar Slowbro, Galar Slowking",4080
 Galar Farfetch’d,4083,52,95,55,58,62,55,377,Fighting,,"Steadfast, Scrappy",Stakeout,"Sirfetch’d, Galar Farfetch’d",4083
 Galar Weezing,4110,65,90,120,85,70,60,490,Poison,Fairy,"Levitate, Neutralizing Gas, Misty Surge",Parental Bond,"Koffing, Weezing, Galar Weezing",4110

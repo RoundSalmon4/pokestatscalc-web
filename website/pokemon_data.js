@@ -1,7 +1,7 @@
 // Auto-generated from Sandstormer/PokeRogue-Dex (AGPL-3.0)
 // Source: https://github.com/Sandstormer/PokeRogue-Dex
 // Data derived from pagefaultgames/pokerogue (AGPL-3.0): https://github.com/pagefaultgames/pokerogue
-// Upstream commit: 0c22cb8
+// Upstream commit: bca4660
 // All Pokémon asset rights are retained by their original creators.
 const POKEMON_DATA = {
   "Bulbasaur": {
@@ -608,7 +608,7 @@ const POKEMON_DATA = {
     "type1": "Electric",
     "type2": "",
     "abilities": "Static, Lightning Rod",
-    "passive": "Iron Fist",
+    "passive": "Steely Spirit",
     "evolution": "Pikachu, Partner Pikachu, Cosplay Pikachu, Cool Cosplay Pikachu, Beauty Cosplay Pikachu, Cute Cosplay Pikachu, Smart Cosplay Pikachu, Tough Cosplay Pikachu, Gigantamax Pikachu, Raichu, Mega X Raichu, Mega Y Raichu, Pichu, Spiky-Eared Pichu, Alola Raichu",
     "img": "25-cool-cosplay"
   },
@@ -1872,7 +1872,7 @@ const POKEMON_DATA = {
     "type1": "Water",
     "type2": "Ice",
     "abilities": "Shell Armor, Skill Link, Overcoat",
-    "passive": "Ice Scales",
+    "passive": "Sturdy",
     "evolution": "Shellder, Cloyster",
     "img": "91"
   },
@@ -2038,12 +2038,12 @@ const POKEMON_DATA = {
   },
   "Gigantamax Kingler": {
     "id": 99,
-    "hp": 92,
+    "hp": 90,
     "attack": 145,
     "defense": 140,
     "spAttack": 60,
-    "spDefense": 65,
-    "speed": 73,
+    "spDefense": 70,
+    "speed": 70,
     "bst": 575,
     "type1": "Water",
     "type2": "",
@@ -2887,16 +2887,16 @@ const POKEMON_DATA = {
   "Gigantamax Snorlax": {
     "id": 143,
     "hp": 210,
-    "attack": 130,
+    "attack": 120,
     "defense": 65,
-    "spAttack": 85,
+    "spAttack": 115,
     "spDefense": 120,
-    "speed": 30,
+    "speed": 10,
     "bst": 640,
     "type1": "Normal",
     "type2": "",
     "abilities": "Harvest",
-    "passive": "Ripen",
+    "passive": "Gluttony",
     "evolution": "Snorlax, Gigantamax Snorlax, Munchlax",
     "img": "143-gigantamax"
   },
@@ -4768,7 +4768,7 @@ const POKEMON_DATA = {
     "type1": "Water",
     "type2": "",
     "abilities": "Hustle, Sniper, Moody",
-    "passive": "Simple",
+    "passive": "Special Order",
     "evolution": "Remoraid, Octillery",
     "img": "223"
   },
@@ -4784,7 +4784,7 @@ const POKEMON_DATA = {
     "type1": "Water",
     "type2": "",
     "abilities": "Suction Cups, Sniper, Moody",
-    "passive": "Simple",
+    "passive": "Special Order",
     "evolution": "Remoraid, Octillery",
     "img": "224"
   },
@@ -9280,7 +9280,7 @@ const POKEMON_DATA = {
     "type1": "Grass",
     "type2": "Ice",
     "abilities": "Snow Warning, Soundproof",
-    "passive": "Slush Rush",
+    "passive": "Ice Body",
     "evolution": "Snover, Abomasnow, Mega Abomasnow",
     "img": "459"
   },
@@ -9296,7 +9296,7 @@ const POKEMON_DATA = {
     "type1": "Grass",
     "type2": "Ice",
     "abilities": "Snow Warning, Soundproof",
-    "passive": "Slush Rush",
+    "passive": "Ice Body",
     "evolution": "Snover, Abomasnow, Mega Abomasnow",
     "img": "460"
   },
@@ -9504,7 +9504,7 @@ const POKEMON_DATA = {
     "type1": "Ground",
     "type2": "Flying",
     "abilities": "Hyper Cutter, Sand Veil, Poison Heal",
-    "passive": "Toxic Boost",
+    "passive": "Tough Claws",
     "evolution": "Gligar, Gliscor",
     "img": "472"
   },
@@ -9871,7 +9871,7 @@ const POKEMON_DATA = {
     "bst": 700,
     "type1": "Fire",
     "type2": "Steel",
-    "abilities": "Flash Fire",
+    "abilities": "Water Compaction",
     "passive": "Filter",
     "evolution": "Heatran, Mega Heatran",
     "img": "485-mega"
@@ -12832,7 +12832,7 @@ const POKEMON_DATA = {
     "type1": "Dark",
     "type2": "Dragon",
     "abilities": "Hustle",
-    "passive": "No Guard",
+    "passive": "Sheer Force",
     "evolution": "Deino, Zweilous, Hydreigon",
     "img": "633"
   },
@@ -12848,7 +12848,7 @@ const POKEMON_DATA = {
     "type1": "Dark",
     "type2": "Dragon",
     "abilities": "Hustle",
-    "passive": "No Guard",
+    "passive": "Sheer Force",
     "evolution": "Deino, Zweilous, Hydreigon",
     "img": "634"
   },
@@ -13104,7 +13104,7 @@ const POKEMON_DATA = {
     "type1": "Dragon",
     "type2": "Ice",
     "abilities": "Teravolt",
-    "passive": "Hadron Engine",
+    "passive": "Snow Warning",
     "evolution": "Kyurem, Black Kyurem, White Kyurem",
     "img": "646-black"
   },
@@ -13120,7 +13120,7 @@ const POKEMON_DATA = {
     "type1": "Dragon",
     "type2": "Ice",
     "abilities": "Turboblaze",
-    "passive": "Orichalcum Pulse",
+    "passive": "Snow Warning",
     "evolution": "Kyurem, Black Kyurem, White Kyurem",
     "img": "646-white"
   },
@@ -15264,7 +15264,7 @@ const POKEMON_DATA = {
     "type1": "Rock",
     "type2": "Water",
     "abilities": "Tough Claws, Sniper, Pickpocket",
-    "passive": "Sap Sipper",
+    "passive": "Compound Eyes",
     "evolution": "Binacle, Barbaracle, Mega Barbaracle",
     "img": "688"
   },
@@ -15280,7 +15280,7 @@ const POKEMON_DATA = {
     "type1": "Rock",
     "type2": "Water",
     "abilities": "Tough Claws, Sniper, Pickpocket",
-    "passive": "Sap Sipper",
+    "passive": "Compound Eyes",
     "evolution": "Binacle, Barbaracle, Mega Barbaracle",
     "img": "689"
   },
@@ -15296,7 +15296,7 @@ const POKEMON_DATA = {
     "type1": "Rock",
     "type2": "Fighting",
     "abilities": "Tough Claws",
-    "passive": "No Guard",
+    "passive": "Compound Eyes",
     "evolution": "Binacle, Barbaracle, Mega Barbaracle",
     "img": "689-mega"
   },
@@ -18912,7 +18912,7 @@ const POKEMON_DATA = {
     "type1": "Grass",
     "type2": "Dragon",
     "abilities": "Ripen, Gluttony, Thick Fat",
-    "passive": "Well-Baked Body",
+    "passive": "Harvest",
     "evolution": "Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",
     "img": "842"
   },
@@ -18928,7 +18928,7 @@ const POKEMON_DATA = {
     "type1": "Grass",
     "type2": "Dragon",
     "abilities": "Thick Fat",
-    "passive": "Well-Baked Body",
+    "passive": "Harvest",
     "evolution": "Applin, Flapple, Gigantamax Flapple, Appletun, Gigantamax Appletun, Dipplin, Hydrapple",
     "img": "842-gigantamax"
   },
@@ -19160,10 +19160,10 @@ const POKEMON_DATA = {
     "id": 851,
     "hp": 130,
     "attack": 125,
-    "defense": 75,
-    "spAttack": 94,
+    "defense": 70,
+    "spAttack": 95,
     "spDefense": 100,
-    "speed": 101,
+    "speed": 105,
     "bst": 625,
     "type1": "Fire",
     "type2": "Bug",
@@ -19216,7 +19216,7 @@ const POKEMON_DATA = {
     "type1": "Ghost",
     "type2": "",
     "abilities": "Weak Armor, Cursed Body",
-    "passive": "Water Absorb",
+    "passive": "Sturdy",
     "evolution": "Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",
     "img": "854"
   },
@@ -19248,7 +19248,7 @@ const POKEMON_DATA = {
     "type1": "Ghost",
     "type2": "",
     "abilities": "Weak Armor, Cursed Body",
-    "passive": "Water Absorb",
+    "passive": "Sturdy",
     "evolution": "Phony Sinistea, Antique Sinistea, Phony Polteageist, Antique Polteageist",
     "img": "855"
   },
@@ -19319,11 +19319,11 @@ const POKEMON_DATA = {
   "Gigantamax Hatterene": {
     "id": 858,
     "hp": 87,
-    "attack": 100,
+    "attack": 110,
     "defense": 110,
     "spAttack": 146,
     "spDefense": 118,
-    "speed": 49,
+    "speed": 39,
     "bst": 610,
     "type1": "Psychic",
     "type2": "Fairy",
@@ -19383,11 +19383,11 @@ const POKEMON_DATA = {
   "Gigantamax Grimmsnarl": {
     "id": 861,
     "hp": 130,
-    "attack": 138,
+    "attack": 140,
     "defense": 75,
-    "spAttack": 110,
-    "spDefense": 92,
-    "speed": 65,
+    "spAttack": 105,
+    "spDefense": 90,
+    "speed": 70,
     "bst": 610,
     "type1": "Dark",
     "type2": "Fairy",
@@ -19654,10 +19654,10 @@ const POKEMON_DATA = {
   },
   "Gigantamax Alcremie": {
     "id": 869,
-    "hp": 105,
-    "attack": 70,
+    "hp": 110,
+    "attack": 60,
     "defense": 85,
-    "spAttack": 130,
+    "spAttack": 135,
     "spDefense": 141,
     "speed": 64,
     "bst": 595,
@@ -20336,7 +20336,7 @@ const POKEMON_DATA = {
     "type1": "Psychic",
     "type2": "Grass",
     "abilities": "Unnerve",
-    "passive": "Harvest",
+    "passive": "Battle Bond",
     "evolution": "Calyrex, Ice Calyrex, Shadow Calyrex",
     "img": "898"
   },
@@ -21935,8 +21935,8 @@ const POKEMON_DATA = {
     "bst": 575,
     "type1": "Dragon",
     "type2": "Water",
-    "abilities": "Storm Drain",
-    "passive": "Parental Bond",
+    "abilities": "Special Order",
+    "passive": "Supreme Overlord",
     "evolution": "Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",
     "img": "978-mega-curly"
   },
@@ -21951,8 +21951,8 @@ const POKEMON_DATA = {
     "bst": 575,
     "type1": "Dragon",
     "type2": "Water",
-    "abilities": "Storm Drain",
-    "passive": "Parental Bond",
+    "abilities": "Special Order",
+    "passive": "Supreme Overlord",
     "evolution": "Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",
     "img": "978-mega-droopy"
   },
@@ -21967,8 +21967,8 @@ const POKEMON_DATA = {
     "bst": 575,
     "type1": "Dragon",
     "type2": "Water",
-    "abilities": "Storm Drain",
-    "passive": "Parental Bond",
+    "abilities": "Special Order",
+    "passive": "Supreme Overlord",
     "evolution": "Curly Tatsugiri, Droopy Tatsugiri, Stretchy Tatsugiri, Mega Curly Tatsugiri, Mega Droopy Tatsugiri, Mega Stretchy Tatsugiri",
     "img": "978-mega-stretchy"
   },
@@ -23360,7 +23360,7 @@ const POKEMON_DATA = {
     "type1": "Psychic",
     "type2": "",
     "abilities": "Gluttony, Own Tempo, Regenerator",
-    "passive": "Oblivious",
+    "passive": "Lingering Aroma",
     "evolution": "Galar Slowpoke, Galar Slowbro, Galar Slowking",
     "img": "4079"
   },

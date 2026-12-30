@@ -1,1 +1,1 @@
-PokeRogue-Dex 0c22cb8
+PokeRogue-Dex bca4660
