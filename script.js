@@ -12,7 +12,6 @@ const SUPPORTED_LANGUAGES = ['en', 'fr', 'de', 'es'];
 const DEFAULT_LEVEL = 50;
 const DEFAULT_IV = 15;
 const MAX_RESULT_ITEMS = 100;
-const FUSION_CALCULATOR_URL = 'https://www.roundsalmon4.com/fusioncalc-web/';
 
 let selectedPokemon = null;
 let selectedLanguage = 'en';
@@ -393,7 +392,6 @@ function selectPokemon(name, options = {}) {
     img.onerror = function() { this.style.display = 'none'; this.parentElement.classList.add('no-sprite'); };
     spriteContainer.appendChild(img);
 
-    updateOpenFusionLink();
     if (!options.silent) {
         clearLog();
         addToLog(t('log.selected', { name }), '');
@@ -1027,7 +1025,6 @@ function syncStateNow(options = {}) {
     }
     saveState();
     if (options.updateUrl !== false) updateUrlFromState();
-    updateOpenFusionLink();
 }
 
 function scheduleStateSync() {
@@ -1042,20 +1039,6 @@ function handleStateEvent(event) {
     if (!event.target || event.target.id === 'search') return;
     if (event.type === 'input') scheduleStateSync();
     else syncStateNow();
-}
-
-function updateOpenFusionLink() {
-    const link = document.getElementById('openFusionLink');
-    if (!link) return;
-    if (!selectedPokemon) {
-        link.href = FUSION_CALCULATOR_URL;
-        return;
-    }
-    const params = new URLSearchParams();
-    params.set('p1', selectedPokemon);
-    const nature = document.getElementById('nature')?.value;
-    if (nature && NATURE_MODIFIERS[nature]) params.set('n1', nature);
-    link.href = `${FUSION_CALCULATOR_URL}?${params.toString()}`;
 }
 
 async function copyShareLink() {
@@ -1176,7 +1159,6 @@ function applyState(state) {
         if (el && !el.disabled) el.checked = !!merged.items[id];
     });
 
-    updateOpenFusionLink();
     if (selectedPokemon) drawStatPentagon(null);
 }
 
@@ -1207,7 +1189,6 @@ function applyTranslations() {
             base.innerHTML = `<div style="color:#888;padding:10px;">${escapeHtml(t('panel.selectPokemon'))}</div>`;
         }
     }
-    updateOpenFusionLink();
     clearLog();
     if (selectedPokemon && POKEMON_DATA[selectedPokemon]) {
         setStatus(t('status.selected', { name: selectedPokemon, id: POKEMON_DATA[selectedPokemon].id }));
@@ -1263,7 +1244,6 @@ function onClear() {
     populatePokemonList();
     drawStatPentagon(null);
     setStatus(t('status.cleared'));
-    updateOpenFusionLink();
     syncStateNow();
 }
 
