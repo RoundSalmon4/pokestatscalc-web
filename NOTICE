@@ -11,14 +11,16 @@ Third-party attributions and notices:
   their original creators. This project is not affiliated with, endorsed by, or
   connected to Nintendo, Creatures Inc., or GAME FREAK inc.
 
-* Pokémon game data and sprite images bundled with this project are synced
-  from Sandstormer/PokeRogue-Dex (https://github.com/Sandstormer/PokeRogue-Dex),
-  licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). The
-  data and images derive from pagefaultgames/pokerogue
-  (https://github.com/pagefaultgames/pokerogue). PokéRogue source code is
-  licensed under AGPL-3.0-only; its documentation and assets are licensed under
-  CC-BY-NC-SA-4.0 unless otherwise noted upstream. Asset rights remain with
-  their original creators.
+* Pokémon game data and sprite images bundled with this project are generated
+  by the RoundSalmon4/fusioncalc-web workflow
+  (https://github.com/RoundSalmon4/fusioncalc-web) from
+  Sandstormer/PokeRogue-Dex (https://github.com/Sandstormer/PokeRogue-Dex),
+  licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), and
+  mirrored into this repository. The data and images derive from
+  pagefaultgames/pokerogue (https://github.com/pagefaultgames/pokerogue).
+  PokéRogue source code is licensed under AGPL-3.0-only; its documentation and
+  assets are licensed under CC-BY-NC-SA-4.0 unless otherwise noted upstream.
+  Asset rights remain with their original creators.
 
 * Evolution eligibility metadata (canEvolve) is generated from the
   pagefaultgames/pokerogue beta branch.

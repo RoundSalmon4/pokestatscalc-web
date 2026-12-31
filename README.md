@@ -50,15 +50,15 @@ The same suite runs in CI on pull requests and pushes to `main`, and before the 
 
 ## Data Sources
 
-Pokémon stat, type, ability, and evolution-line data is synced from [PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex) via GitHub Actions. The exact PokeRogue-Dex commit used is recorded in `data_version.txt`, and generated data files carry provenance headers.
+Pokémon stat, type, ability, evolution-line, and sprite data is generated once by the [Fusion Calculator](https://github.com/RoundSalmon4/fusioncalc-web) update workflow from [PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex), then mirrored into this repository by GitHub Actions. The exact PokeRogue-Dex commit used is recorded in `data_version.txt`, and generated data files carry provenance headers.
 
-Evolution eligibility metadata (`canEvolve`) is generated from [pagefaultgames/pokerogue](https://github.com/pagefaultgames/pokerogue) (`beta`) during the data sync.
+Evolution eligibility metadata (`canEvolve`) is generated from [pagefaultgames/pokerogue](https://github.com/pagefaultgames/pokerogue) (`beta`) during the fusion calculator data sync.
 
 ## Attributions
 
 Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc., and GAME FREAK inc. Pokémon sprites and artwork remain the property of their original creators. This is an unofficial fan project and is not affiliated with, endorsed by, or connected to Nintendo, Creatures Inc., or GAME FREAK inc.
 
-Pokémon game data and sprite images are synced from [Sandstormer/PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex) (AGPL-3.0), which derives them from [pagefaultgames/pokerogue](https://github.com/pagefaultgames/pokerogue). PokéRogue source code is licensed under AGPL-3.0-only; its documentation and assets are licensed under CC-BY-NC-SA-4.0 unless otherwise noted upstream. Asset rights remain with their original creators. Upstream sprite and artwork credits are maintained in the [PokéRogue CREDITS.md](https://github.com/pagefaultgames/pokerogue/blob/beta/CREDITS.md).
+Pokémon game data and sprite images are generated from [Sandstormer/PokeRogue-Dex](https://github.com/Sandstormer/PokeRogue-Dex) (AGPL-3.0) by the [Fusion Calculator](https://github.com/RoundSalmon4/fusioncalc-web) workflow and mirrored here. PokeRogue-Dex derives them from [pagefaultgames/pokerogue](https://github.com/pagefaultgames/pokerogue). PokéRogue source code is licensed under AGPL-3.0-only; its documentation and assets are licensed under CC-BY-NC-SA-4.0 unless otherwise noted upstream. Asset rights remain with their original creators. Upstream sprite and artwork credits are maintained in the [PokéRogue CREDITS.md](https://github.com/pagefaultgames/pokerogue/blob/beta/CREDITS.md).
 
 This project's own code is released under the MIT License. The bundled third-party data and sprites remain under their upstream licenses. See [NOTICE](NOTICE) for the full attribution summary and the [LICENSES](LICENSES) directory for the upstream license texts.
 
