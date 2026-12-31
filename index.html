@@ -10,38 +10,49 @@
 <body>
     <div class="container">
         <div class="top-links">
-            <a href="https://www.roundsalmon4.com/fusioncalc-web/" target="_blank" rel="noopener noreferrer" class="external-link">Fusion Calculator ↗</a>
+            <div class="language-selector">
+                <label for="languageSelect" class="sr-only" data-i18n="link.language">Language</label>
+                <select id="languageSelect" aria-label="Language" data-i18n-aria-label="link.language">
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="es">Español</option>
+                </select>
+            </div>
+            <a href="https://www.roundsalmon4.com/fusioncalc-web/" target="_blank" rel="noopener noreferrer" class="external-link" data-i18n="link.fusionCalculator">Fusion Calculator ↗</a>
         </div>
-        <h1>PokéRogue Stats Calculator</h1>
+        <h1 data-i18n="app.title">PokéRogue Stats Calculator</h1>
 
         <div class="controls-bar">
-            <label title="Use maximum IVs (31) for all stats">
-                <input type="checkbox" id="maxIv"> Max IVs
+            <label title="Use maximum IVs (31) for all stats" data-i18n-title="controls.maxIvTitle">
+                <input type="checkbox" id="maxIv"> <span data-i18n="controls.maxIv">Max IVs</span>
             </label>
-            <label title="Rotates/cycles all base stats (HP→Spd→SpD→Def→SpA→Atk→HP)">
-                <input type="checkbox" id="flipStat"> Flip Stat Challenge
+            <label title="Swap stat roles: HP with Speed, Atk with Sp. Def, Def with Sp. Atk" data-i18n-title="controls.flipStatTitle">
+                <input type="checkbox" id="flipStat"> <span data-i18n="controls.flipStat">Flip Stat Challenge</span>
             </label>
-            <label title="Adds +5 to HP and +10 to all other base stats">
-                <input type="checkbox" id="shuckleJuice"> Shuckle Juice
+            <label title="Adds +5 to HP and +10 to all other base stats" data-i18n-title="controls.shuckleJuiceTitle">
+                <input type="checkbox" id="shuckleJuice"> <span data-i18n="controls.shuckleJuice">Shuckle Juice</span>
             </label>
-            <label title="Adds +20 to the lower stat of each pair: HP/Speed, Attack/Sp. Atk, Defense/Sp. Def">
-                <input type="checkbox" id="oldGateau"> Old Gateau
+            <label title="Adds +20 to the lower stat of each pair: HP/Speed, Attack/Sp. Atk, Defense/Sp. Def" data-i18n-title="controls.oldGateauTitle">
+                <input type="checkbox" id="oldGateau"> <span data-i18n="controls.oldGateau">Old Gateau</span>
             </label>
         </div>
 
         <div class="top-buttons">
-            <button id="calculateBtn" class="btn-primary">Calculate Stats</button>
-            <button id="clearBtn" class="btn-danger">Clear</button>
-            <button id="calculateIvBtn" class="btn-secondary">Calculate IVs</button>
+            <button id="calculateBtn" class="btn-primary" data-i18n="controls.calculate">Calculate Stats</button>
+            <button id="clearBtn" class="btn-danger" data-i18n="controls.clear">Clear</button>
+            <button id="calculateIvBtn" class="btn-secondary" data-i18n="controls.calculateIv">Calculate IVs</button>
+            <button id="copyLinkBtn" class="btn-secondary" data-i18n="controls.copyLink">Copy Link</button>
+            <a id="openFusionLink" class="btn-secondary external-action" href="https://www.roundsalmon4.com/fusioncalc-web/" target="_blank" rel="noopener noreferrer" data-i18n="controls.openFusion">Open in Fusion Calculator</a>
         </div>
 
         <div class="main-content">
             <div class="left-panel">
                 <h3 id="pokemonTitle">Select Pokémon</h3>
                 
-                <label for="search" class="sr-only">Search Pokémon</label>
-                <input type="text" id="search" class="search-input" placeholder="Search Pokémon..." autocomplete="off">
-                <div class="pokemon-list" id="pokemonList" role="listbox" aria-label="Pokémon"></div>
+                <label for="search" class="sr-only" data-i18n="search.aria">Pokémon</label>
+                <input type="text" id="search" class="search-input" placeholder="Search Pokémon..." data-i18n-placeholder="search.placeholder" data-i18n-aria-label="search.aria" aria-label="Pokémon" autocomplete="off">
+                <div class="pokemon-list" id="pokemonList" role="listbox" aria-label="Pokémon" data-i18n-aria-label="search.aria"></div>
                 
                 <div class="pokemon-details" id="pokemonDetails">
                     <div class="pokemon-info-row">
@@ -62,9 +73,9 @@
                 <div class="panel-section">
                     <div class="settings-row">
                         <div class="filter-section">
-                            <label for="nature">Nature</label>
+                            <label for="nature" data-i18n="settings.nature">Nature</label>
                             <select id="nature">
-                                <option value="">Neutral</option>
+                                <option value="" data-i18n="settings.natureNeutral">Neutral</option>
                                 <option value="Adamant">Adamant (+Atk/-SpA)</option>
                                 <option value="Bashful">Bashful</option>
                                 <option value="Bold">Bold (+Def/-Atk)</option>
@@ -93,27 +104,27 @@
                             </select>
                         </div>
                         <div class="filter-section small">
-                            <label for="level" title="IV calculation shows the possible range when rounding makes multiple IVs produce the same stat">Level</label>
+                            <label for="level" title="IV calculation shows the possible range when rounding makes multiple IVs produce the same stat" data-i18n="settings.level" data-i18n-title="settings.levelTitle">Level</label>
                             <input type="number" id="level" value="50" min="1" max="99999">
                         </div>
                     </div>
                 </div>
 
                 <div class="panel-section">
-                    <h4>Held Items</h4>
+                    <h4 data-i18n="heldItems.title">Held Items</h4>
                     <div class="items-compact">
                         <div class="item-checks">
-                            <label title="If Pokémon is not fully evolved: 1.5x Defense and Sp. Defense"><input type="checkbox" id="eviolite"> Eviolite</label>
-                            <label title="Pikachu only: 2x Attack and Sp. Attack"><input type="checkbox" id="lightBall"> Light Ball</label>
-                            <label title="Cubone/Marowak only: 2x Attack"><input type="checkbox" id="thickClub"> Thick Club</label>
-                            <label title="Ditto only: 2x Defense"><input type="checkbox" id="metalPowder"> Metal Powder</label>
-                            <label title="Ditto only: 2x Speed"><input type="checkbox" id="quickPowder"> Quick Powder</label>
-                            <label title="Clamperl only: 2x Sp. Defense"><input type="checkbox" id="deepSeaScale"> Deep Sea Scale</label>
-                            <label title="Clamperl only: 2x Sp. Attack"><input type="checkbox" id="deepSeaTooth"> Deep Sea Tooth</label>
+                            <label title="If Pokémon is not fully evolved: 1.5x Defense and Sp. Defense" data-i18n-title="items.evioliteTitle"><input type="checkbox" id="eviolite"> Eviolite</label>
+                            <label title="Pikachu only: 2x Attack and Sp. Attack" data-i18n-title="items.lightBallTitle"><input type="checkbox" id="lightBall"> Light Ball</label>
+                            <label title="Cubone/Marowak only: 2x Attack" data-i18n-title="items.thickClubTitle"><input type="checkbox" id="thickClub"> Thick Club</label>
+                            <label title="Ditto only: 2x Defense" data-i18n-title="items.metalPowderTitle"><input type="checkbox" id="metalPowder"> Metal Powder</label>
+                            <label title="Ditto only: 2x Speed" data-i18n-title="items.quickPowderTitle"><input type="checkbox" id="quickPowder"> Quick Powder</label>
+                            <label title="Clamperl only: 2x Sp. Defense" data-i18n-title="items.deepSeaScaleTitle"><input type="checkbox" id="deepSeaScale"> Deep Sea Scale</label>
+                            <label title="Clamperl only: 2x Sp. Attack" data-i18n-title="items.deepSeaToothTitle"><input type="checkbox" id="deepSeaTooth"> Deep Sea Tooth</label>
                         </div>
                         <div class="item-row-single">
-                            <div class="item-input"><label for="machoBrace" title="+2 HP, +1 other per stack; +10% HP / +5% others at 50 stacks">Macho Brace</label><input type="number" id="machoBrace" value="0" min="0" max="50"></div>
-                            <div class="item-input"><label for="soulDew" title="+10% nature boost per stack (e.g., +1 nature effect at 10 stacks)">Soul Dew</label><input type="number" id="soulDew" value="0" min="0" max="10"></div>
+                            <div class="item-input"><label for="machoBrace" title="+2 HP, +1 other per stack; +10% HP / +5% others at 50 stacks" data-i18n-title="items.machoBraceTitle">Macho Brace</label><input type="number" id="machoBrace" value="0" min="0" max="50"></div>
+                            <div class="item-input"><label for="soulDew" title="+10% nature boost per stack (e.g., +1 nature effect at 10 stacks)" data-i18n-title="items.soulDewTitle">Soul Dew</label><input type="number" id="soulDew" value="0" min="0" max="10"></div>
                         </div>
                     </div>
                 </div>
@@ -121,45 +132,45 @@
 
             <div class="right-panel">
                 <div class="panel-section">
-                    <h4>Stats</h4>
+                    <h4 data-i18n="stats.title">Stats</h4>
                     <div class="compact-stats-grid">
-                        <div class="stat-input"><label for="hp">HP</label><input type="number" id="hp" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label for="atk">Atk</label><input type="number" id="atk" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label for="def">Def</label><input type="number" id="def" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label for="spAtk">SpA</label><input type="number" id="spAtk" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label for="spDef">SpD</label><input type="number" id="spDef" value="0" min="0" max="9999999"></div>
-                        <div class="stat-input"><label for="spd">Spd</label><input type="number" id="spd" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="hp" data-i18n="stat.hp">HP</label><input type="number" id="hp" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="atk" data-i18n="stat.atk">Atk</label><input type="number" id="atk" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="def" data-i18n="stat.def">Def</label><input type="number" id="def" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="spAtk" data-i18n="stat.spAtk">SpA</label><input type="number" id="spAtk" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="spDef" data-i18n="stat.spDef">SpD</label><input type="number" id="spDef" value="0" min="0" max="9999999"></div>
+                        <div class="stat-input"><label for="spd" data-i18n="stat.spd">Spd</label><input type="number" id="spd" value="0" min="0" max="9999999"></div>
                     </div>
                 </div>
 
                 <div class="panel-section">
-                    <h4 title="Rounding can make multiple IVs produce the same stat at any level. Ambiguous results are highlighted with their possible range.">IVs</h4>
+                    <h4 title="Rounding can make multiple IVs produce the same stat at any level. Ambiguous results are highlighted with their possible range." data-i18n="ivs.title" data-i18n-title="ivs.titleTitle">IVs</h4>
                     <div class="compact-stats-grid">
-                        <div class="stat-input"><label for="ivhp">HP</label><input type="number" id="ivhp" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label for="ivatk">Atk</label><input type="number" id="ivatk" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label for="ivdef">Def</label><input type="number" id="ivdef" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label for="ivspAtk">SpA</label><input type="number" id="ivspAtk" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label for="ivspDef">SpD</label><input type="number" id="ivspDef" value="15" min="0" max="31" class="default-value"></div>
-                        <div class="stat-input"><label for="ivspd">Spd</label><input type="number" id="ivspd" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivhp" data-i18n="stat.hp">HP</label><input type="number" id="ivhp" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivatk" data-i18n="stat.atk">Atk</label><input type="number" id="ivatk" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivdef" data-i18n="stat.def">Def</label><input type="number" id="ivdef" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivspAtk" data-i18n="stat.spAtk">SpA</label><input type="number" id="ivspAtk" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivspDef" data-i18n="stat.spDef">SpD</label><input type="number" id="ivspDef" value="15" min="0" max="31" class="default-value"></div>
+                        <div class="stat-input"><label for="ivspd" data-i18n="stat.spd">Spd</label><input type="number" id="ivspd" value="15" min="0" max="31" class="default-value"></div>
                     </div>
                 </div>
 
                 <div class="panel-section">
-                    <h4>Vitamins <small>(max = IV, +10% each)</small></h4>
+                    <h4><span data-i18n="vitamins.title">Vitamins</span> <small data-i18n="vitamins.note">(max = IV, +10% each)</small></h4>
                     <div class="compact-stats-grid">
-                        <div class="stat-input"><label for="vitHP">HP Up</label><input type="number" id="vitHP" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label for="vitAtk">Protein</label><input type="number" id="vitAtk" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label for="vitDef">Iron</label><input type="number" id="vitDef" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label for="vitSpAtk">Calcium</label><input type="number" id="vitSpAtk" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label for="vitSpDef">Zinc</label><input type="number" id="vitSpDef" value="0" min="0" max="31"></div>
-                        <div class="stat-input"><label for="vitSpd">Carbos</label><input type="number" id="vitSpd" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitHP" data-i18n="vitamin.hpUp">HP Up</label><input type="number" id="vitHP" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitAtk" data-i18n="vitamin.protein">Protein</label><input type="number" id="vitAtk" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitDef" data-i18n="vitamin.iron">Iron</label><input type="number" id="vitDef" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitSpAtk" data-i18n="vitamin.calcium">Calcium</label><input type="number" id="vitSpAtk" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitSpDef" data-i18n="vitamin.zinc">Zinc</label><input type="number" id="vitSpDef" value="0" min="0" max="31"></div>
+                        <div class="stat-input"><label for="vitSpd" data-i18n="vitamin.carbos">Carbos</label><input type="number" id="vitSpd" value="0" min="0" max="31"></div>
                     </div>
                 </div>
 
                 <div class="panel-section terminal-section">
-                    <h4>Calculation Log</h4>
+                    <h4 data-i18n="log.title">Calculation Log</h4>
                     <div class="terminal" id="calculationLog">
-                        <div class="terminal-line">> Select a Pokémon to begin</div>
+                        <div class="terminal-line" data-i18n="log.initial">&gt; Select a Pokémon to begin</div>
                     </div>
                 </div>
             </div>
@@ -175,6 +186,7 @@
     <div class="status-bar" id="status-bar" role="status" aria-live="polite" aria-atomic="true">Ready.</div>
 
     <script src="pokemon_data.js"></script>
+    <script src="translations.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

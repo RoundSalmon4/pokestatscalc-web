@@ -3,17 +3,16 @@
   "version": "1.0.0",
   "description": "PokéRogue Stats Calculator - Calculate Pokémon stats and IVs",
   "scripts": {
-    "deploy": "npx gh-pages -d website",
-    "test": "node tests/formula.test.js"
+    "test": "node tests/formula.test.js && node tests/data_integrity.test.js && node tests/dom.test.js"
   },
-  "homepage": "https://github.com/RoundSalmon4/pokestatscalc-web#readme",
+  "homepage": "https://www.roundsalmon4.com/pokestatscalc-web/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RoundSalmon4/pokestatscalc-web.git"
   },
-  "author": "",
+  "author": "roundsalmon4",
   "license": "MIT",
   "devDependencies": {
-    "gh-pages": "^6.1.1"
+    "jsdom": "^31.3.0"
   }
 }

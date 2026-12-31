@@ -8,7 +8,7 @@ A web-based calculator for calculating Pokémon stats and Individual Values (IVs
 - **IV Calculation**: Reverse-engineer IVs from actual stats and show the possible IV range whenever rounding makes multiple IVs produce the same stat
 - **Endless Mode Support**: Supports levels from 1 to 99,999
 - **Stat Modifiers**:
-  - Flip Stat Challenge (rotates base stats)
+  - Flip Stat Challenge (swaps HP with Speed, Attack with Sp. Def, and Defense with Sp. Atk)
   - Shuckle Juice (+5 HP, +10 to other base stats)
   - Old Gateau (+20 to the lower stat of each pair: HP/Spd, Atk/SpA, Def/SpD)
   - Vitamins (+10% per vitamin, max 31, applied to base stats)
@@ -16,7 +16,10 @@ A web-based calculator for calculating Pokémon stats and Individual Values (IVs
   - Macho Brace and Soul Dew support
 - **IV Radar**: Visual representation of IV distribution
 - **Impossible Stat Detection**: Validates that entered stats are within possible ranges
-- **Cross-link**: Quick link to the [Fusion Calculator](https://www.roundsalmon4.com/fusioncalc-web/)
+- **Shareable Builds**: State is saved locally and encoded in the URL, with a Copy Link button
+- **Keyboard Search Navigation**: Arrow keys, Home/End, and Escape work in the Pokémon result list
+- **Localization**: Interface available in English, French, German, and Spanish. Pokémon and item names remain English.
+- **Cross-links**: Open the selected Pokémon directly in the [Fusion Calculator](https://www.roundsalmon4.com/fusioncalc-web/)
 
 ## Getting Started
 
@@ -30,13 +33,14 @@ Changes pushed to `main` are served on GitHub Pages (the site builds from the `m
 
 ### Tests
 
-Run the formula regression tests with:
+Install dependencies and run the formula, data integrity, and DOM tests with:
 
 ```sh
+npm ci
 npm test
 ```
 
-The same command runs in CI on pull requests and pushes to `main`.
+The same suite runs in CI on pull requests and pushes to `main`, and before the data update workflow commits refreshed data.
 
 ## Tech Stack
 

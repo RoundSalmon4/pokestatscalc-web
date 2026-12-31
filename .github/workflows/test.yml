@@ -18,5 +18,8 @@ jobs:
       - name: Checkout this repo
         uses: actions/checkout@v6
 
-      - name: Run formula tests
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Run tests
         run: npm test
