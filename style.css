@@ -54,6 +54,18 @@ body {
     position: absolute;
     top: 20px;
     right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.language-selector select {
+    padding: 6px 8px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: #3a3a3a;
+    color: #e0e0e0;
+    font-size: 12px;
 }
 
 .external-link {
@@ -141,6 +153,7 @@ h4 small {
     display: flex;
     gap: 10px;
     justify-content: center;
+    flex-wrap: wrap;
     margin-bottom: 20px;
 }
 
@@ -151,6 +164,12 @@ h4 small {
     cursor: pointer;
     font-weight: bold;
     font-size: 14px;
+}
+
+.external-action {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
 }
 
 .btn-primary {

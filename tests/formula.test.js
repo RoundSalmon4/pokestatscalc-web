@@ -27,8 +27,10 @@ const sandbox = {
 
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'pokemon_data.js'), 'utf8'), sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'translations.js'), 'utf8'), sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'script.js'), 'utf8'), sandbox);
 const pokemonData = vm.runInContext('POKEMON_DATA', sandbox);
+const translations = vm.runInContext('UI_TRANSLATIONS', sandbox);
 
 function setChecked(itemId, checked) {
     checkboxState[itemId] = checked;
@@ -40,6 +42,34 @@ function test(name, fn) {
     passed++;
     console.log(`PASS ${name}`);
 }
+
+test('all translation dictionaries share the same keys and non-empty values', () => {
+    const baseKeys = Object.keys(translations.en).sort();
+    for (const language of ['fr', 'de', 'es']) {
+        assert.deepStrictEqual(Object.keys(translations[language]).sort(), baseKeys, language);
+    }
+    for (const language of ['en', 'fr', 'de', 'es']) {
+        for (const [key, value] of Object.entries(translations[language])) {
+            assert.strictEqual(typeof value, 'string', `${language}.${key}`);
+            assert.ok(value.length > 0, `${language}.${key} must not be empty`);
+        }
+    }
+});
+
+test('every translation key used by the interface exists', () => {
+    const htmlText = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const scriptText = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
+    const keys = new Set();
+    for (const match of htmlText.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g)) keys.add(match[1]);
+    for (const match of scriptText.matchAll(/\bt\('([^']+)'/g)) keys.add(match[1]);
+    for (const key of keys) {
+        assert.ok(Object.prototype.hasOwnProperty.call(translations.en, key), `missing translation key ${key}`);
+    }
+});
+
+test('Flip Stat Challenge swaps paired stat roles', () => {
+    assert.deepStrictEqual(sandbox.applyFlipStat([1, 2, 3, 4, 5, 6]), [6, 5, 4, 3, 2, 1]);
+});
 
 test('neutral natures have no stat multiplier', () => {
     const neutralNatures = ['Bashful', 'Docile', 'Hardy', 'Quirky', 'Serious'];

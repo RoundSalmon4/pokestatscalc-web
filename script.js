@@ -7,7 +7,28 @@
  * - src/modifier/modifier.ts (all stat modifiers)
  */
 
+const STATE_STORAGE_KEY = 'pokestatscalc.state.v1';
+const SUPPORTED_LANGUAGES = ['en', 'fr', 'de', 'es'];
+const DEFAULT_LEVEL = 50;
+const DEFAULT_IV = 15;
+const MAX_RESULT_ITEMS = 100;
+const FUSION_CALCULATOR_URL = 'https://www.roundsalmon4.com/fusioncalc-web/';
+
 let selectedPokemon = null;
+let selectedLanguage = 'en';
+let stateSyncTimer = null;
+
+function t(key, vars = {}) {
+    const dictionaries = typeof UI_TRANSLATIONS !== 'undefined' ? UI_TRANSLATIONS : {};
+    const languageDict = dictionaries[selectedLanguage] || dictionaries.en || {};
+    let text = Object.prototype.hasOwnProperty.call(languageDict, key)
+        ? languageDict[key]
+        : (dictionaries.en && Object.prototype.hasOwnProperty.call(dictionaries.en, key) ? dictionaries.en[key] : key);
+    for (const [name, value] of Object.entries(vars)) {
+        text = text.split(`{${name}}`).join(String(value));
+    }
+    return text;
+}
 
 function initPokemonData() {
     if (typeof POKEMON_DATA !== 'undefined') {
@@ -19,6 +40,14 @@ function initPokemonData() {
 
 const STAT_KEYS = ['hp', 'atk', 'def', 'spAtk', 'spDef', 'spd'];
 const STAT_NAMES = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];
+const STAT_TRANSLATION_KEYS = {
+    hp: 'stat.hp',
+    atk: 'stat.atk',
+    def: 'stat.def',
+    spAtk: 'stat.spAtk',
+    spDef: 'stat.spDef',
+    spd: 'stat.spd'
+};
 
 const NATURE_MODIFIERS = {
     'Adamant': { increases: 'atk', decreases: 'spAtk' },
@@ -65,13 +94,17 @@ const SPECIES_ITEM_IDS = Object.keys(SPECIES_STAT_ITEMS);
 const HELD_ITEM_IDS = ['eviolite', ...SPECIES_ITEM_IDS];
 
 const VITAMIN_FIELDS = [
-    ['vitHP', 'HP Up'],
-    ['vitAtk', 'Protein'],
-    ['vitDef', 'Iron'],
-    ['vitSpAtk', 'Calcium'],
-    ['vitSpDef', 'Zinc'],
-    ['vitSpd', 'Carbos']
+    ['vitHP', 'vitamin.hpUp'],
+    ['vitAtk', 'vitamin.protein'],
+    ['vitDef', 'vitamin.iron'],
+    ['vitSpAtk', 'vitamin.calcium'],
+    ['vitSpDef', 'vitamin.zinc'],
+    ['vitSpd', 'vitamin.carbos']
 ];
+
+function statLabel(statKey) {
+    return t(STAT_TRANSLATION_KEYS[statKey] || statKey);
+}
 
 function isMaxForm(pokemonName) {
     return /^(Gigantamax|Eternamax) /.test(pokemonName);
@@ -95,6 +128,7 @@ function escapeHtml(str) {
 
 function setStatus(msg, isError = false) {
     const statusBar = document.getElementById('status-bar');
+    if (!statusBar) return;
     statusBar.textContent = msg;
     statusBar.style.color = isError ? '#ff6b6b' : '#888';
 }
@@ -140,7 +174,7 @@ function addToLog(text, type = '') {
         }
     });
     
-    // Typing effect — write to textContent to avoid HTML injection
+    // Typing effect, write to textContent to avoid HTML injection
     const speed = 3;
     let segIdx = 0;
     let charIdx = 0;
@@ -167,7 +201,7 @@ function addToLog(text, type = '') {
 
 function clearLog() {
     const log = document.getElementById('calculationLog');
-    if (log) log.innerHTML = '<div class="terminal-line">> Select a Pokémon to begin</div>';
+    if (log) log.innerHTML = `<div class="terminal-line">${escapeHtml(t('log.initial'))}</div>`;
 }
 
 function clearHighlights() {
@@ -188,28 +222,44 @@ function parseBoundedInteger(rawValue, min, max, allowEmptyZero = true) {
     return Number.isInteger(value) && value >= min && value <= max ? value : null;
 }
 
+function parseBoundedList(values, min, max, length) {
+    let parts;
+    if (Array.isArray(values)) parts = values.map(value => String(value));
+    else if (typeof values === 'string') parts = values.split(',');
+    else return null;
+    if (parts.length !== length) return null;
+    const result = [];
+    for (const part of parts) {
+        const value = parseBoundedInteger(part, min, max, false);
+        if (value === null) return null;
+        result.push(value);
+    }
+    return result;
+}
+
 function readBoundedInput(id, label, min, max) {
     const el = document.getElementById(id);
     const value = parseBoundedInteger(el?.value, min, max);
     if (value === null) {
-        setStatus(`Error: Invalid ${label} (must be ${min}-${max})`, true);
+        setStatus(t('status.invalidInput', { label, min, max }), true);
         highlightField(id);
     }
     return value;
 }
 
 function readHeldItemStacks() {
-    const machoBrace = readBoundedInput('machoBrace', 'Macho Brace stacks', 0, MAX_MACHO_BRACE_STACKS);
+    const machoBrace = readBoundedInput('machoBrace', t('input.machoBraceStacks'), 0, MAX_MACHO_BRACE_STACKS);
     if (machoBrace === null) return null;
-    const soulDew = readBoundedInput('soulDew', 'Soul Dew stacks', 0, MAX_SOUL_DEW_STACKS);
+    const soulDew = readBoundedInput('soulDew', t('input.soulDewStacks'), 0, MAX_SOUL_DEW_STACKS);
     if (soulDew === null) return null;
     return { machoBrace, soulDew };
 }
 
 function readVitaminStacks() {
     const values = [];
-    for (const [id, label] of VITAMIN_FIELDS) {
-        const value = readBoundedInput(id, `${label} vitamins`, 0, MAX_VITAMIN_STACKS);
+    for (const [id, labelKey] of VITAMIN_FIELDS) {
+        const label = t('input.vitaminStacks', { label: t(labelKey) });
+        const value = readBoundedInput(id, label, 0, MAX_VITAMIN_STACKS);
         if (value === null) return null;
         values.push(value);
     }
@@ -226,26 +276,74 @@ function getPokemonList() {
 
 function getFilteredPokemonList(filter) {
     const filterLower = filter.toLowerCase();
-    return getPokemonList().filter(name => name.toLowerCase().includes(filterLower)).slice(0, 100);
+    return getPokemonList().filter(name => name.toLowerCase().includes(filterLower)).slice(0, MAX_RESULT_ITEMS);
 }
 
 function populatePokemonList(filter = '') {
     const listContainer = document.getElementById('pokemonList');
     listContainer.innerHTML = '';
     const pokemonNames = getFilteredPokemonList(filter);
-    pokemonNames.forEach(name => {
+    let activeIndex = pokemonNames.indexOf(selectedPokemon);
+    if (activeIndex < 0) activeIndex = 0;
+    pokemonNames.forEach((name, index) => {
         const option = document.createElement('button');
         option.type = 'button';
         option.className = 'pokemon-option';
         option.setAttribute('role', 'option');
         option.dataset.name = name;
         option.textContent = name;
+        option.tabIndex = index === activeIndex ? 0 : -1;
         const isSelected = selectedPokemon === name;
         option.setAttribute('aria-selected', String(isSelected));
         if (isSelected) option.classList.add('selected');
         option.addEventListener('click', () => selectPokemon(name));
         listContainer.appendChild(option);
     });
+}
+
+function handleListKeydown(e) {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'].includes(e.key)) return;
+    const list = e.currentTarget;
+    const items = Array.from(list.querySelectorAll('.pokemon-option'));
+    if (!items.length) return;
+    let index = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        const search = document.getElementById('search');
+        if (search) search.focus();
+        return;
+    }
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        index = index < 0 ? 0 : Math.min(index + 1, items.length - 1);
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        index = index < 0 ? 0 : Math.max(index - 1, 0);
+    } else if (e.key === 'Home') {
+        e.preventDefault();
+        index = 0;
+    } else if (e.key === 'End') {
+        e.preventDefault();
+        index = items.length - 1;
+    }
+    items.forEach((item, i) => {
+        item.tabIndex = i === index ? 0 : -1;
+    });
+    items[index].focus();
+}
+
+function handleSearchKeydown(e) {
+    if (e.key === 'ArrowDown') {
+        const first = document.querySelector('#pokemonList .pokemon-option');
+        if (first) {
+            e.preventDefault();
+            first.focus();
+        }
+    } else if (e.key === 'Escape' && e.currentTarget.value) {
+        e.preventDefault();
+        e.currentTarget.value = '';
+        populatePokemonList('');
+    }
 }
 
 function updateHeldItemVisibility(pokemonName) {
@@ -268,7 +366,7 @@ function updateHeldItemVisibility(pokemonName) {
     });
 }
 
-function selectPokemon(name) {
+function selectPokemon(name, options = {}) {
     const pokemon = POKEMON_DATA[name];
     if (!pokemon) return;
     selectedPokemon = name;
@@ -295,11 +393,15 @@ function selectPokemon(name) {
     img.onerror = function() { this.style.display = 'none'; this.parentElement.classList.add('no-sprite'); };
     spriteContainer.appendChild(img);
 
-    clearLog();
-    addToLog(`> Selected: ${escapeHtml(name)}`, '');
-    setStatus(`Selected: ${name} (#${pokemon.id})`);
+    updateOpenFusionLink();
+    if (!options.silent) {
+        clearLog();
+        addToLog(t('log.selected', { name }), '');
+        setStatus(t('status.selected', { name, id: pokemon.id }));
+    }
     // Draw radar after DOM update
     setTimeout(() => drawStatPentagon(null), 0);
+    if (!options.skipStateSync) syncStateNow();
 }
 
 function updateBaseStatsDisplay() {
@@ -318,14 +420,14 @@ function updateBaseStatsDisplay() {
     if (shuckleJuice) baseStats = applyShuckleJuice(baseStats);
     if (oldGateau) baseStats = applyOldGateau(baseStats, rawBase);
     
-    const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spd'];
+    const statLabels = STAT_KEYS.map(statLabel);
     const statValues = baseStats;
     let statsHtml = '<div class="stat-line-container">';
     statLabels.forEach((label, i) => {
         statsHtml += `<div class="stat-line"><span class="stat-label">${escapeHtml(label)}:</span><span class="stat-value">${escapeHtml(statValues[i])}</span></div>`;
     });
-    statsHtml += `<div class="total-bst">BST: ${escapeHtml(baseStats.reduce((a, b) => a + b, 0))}</div>`;
-    statsHtml += `<div class="type-line">Type: ${escapeHtml(pokemon.type1)}${pokemon.type2 ? '/' + escapeHtml(pokemon.type2) : ''}</div>`;
+    statsHtml += `<div class="total-bst">${escapeHtml(t('base.bst'))}: ${escapeHtml(baseStats.reduce((a, b) => a + b, 0))}</div>`;
+    statsHtml += `<div class="type-line">${escapeHtml(t('base.type'))}: ${escapeHtml(pokemon.type1)}${pokemon.type2 ? '/' + escapeHtml(pokemon.type2) : ''}</div>`;
     statsHtml += '</div>';
     
     document.getElementById('baseStatsDisplay').innerHTML = statsHtml;
@@ -417,14 +519,14 @@ function calculateStats() {
     clearHighlights();
     
     if (!selectedPokemon) {
-        setStatus('Error: Please select a Pokémon', true);
+        setStatus(t('status.errorSelectPokemon'), true);
         highlightField('search');
         return null;
     }
     
     const level = parseInt(document.getElementById('level').value);
     if (!level || level < 1 || level > 99999) {
-        setStatus('Error: Please enter a valid level (1-99999)', true);
+        setStatus(t('status.invalidLevel'), true);
         highlightField('level');
         return null;
     }
@@ -440,7 +542,7 @@ function calculateStats() {
         if (!elem) return null;
         const val = parseInt(elem.value);
         if (isNaN(val) || val < 0 || val > 31) {
-            setStatus(`Error: Invalid IV for ${STAT_NAMES[i]} (must be 0-31)`, true);
+            setStatus(t('status.invalidIv', { stat: statLabel(key) }), true);
             highlightField(`iv${key}`);
             return null;
         }
@@ -454,7 +556,11 @@ function calculateStats() {
     if (!vitamins) return null;
     for (let i = 0; i < vitamins.length; i++) {
         if (!isVitaminStackValid(vitamins[i], ivs[i])) {
-            setStatus(`Error: ${VITAMIN_FIELDS[i][1]} cannot exceed ${STAT_NAMES[i]} IV (${ivs[i]})`, true);
+            setStatus(t('status.vitaminExceedsIv', {
+                vitamin: t(VITAMIN_FIELDS[i][1]),
+                stat: statLabel(STAT_KEYS[i]),
+                iv: ivs[i]
+            }), true);
             highlightField(VITAMIN_FIELDS[i][0]);
             return null;
         }
@@ -468,14 +574,14 @@ function calculateStats() {
     const rawBase = baseStats.slice();
     const natureMults = STAT_KEYS.map(key => getNatureMultiplier(natureName, key));
     
-    addToLog(`<span class="label">Level:</span> ${escapeHtml(level)} | <span class="label">Nature:</span> ${escapeHtml(natureName || 'Neutral')}`, '');
+    addToLog(`<span class="label">${escapeHtml(t('log.level'))}</span> ${escapeHtml(level)} | <span class="label">${escapeHtml(t('log.nature'))}</span> ${escapeHtml(natureName || t('common.neutral'))}`, '');
     
     if (flipStat) baseStats = applyFlipStat(baseStats);
     if (shuckleJuice) baseStats = applyShuckleJuice(baseStats);
     if (oldGateau) baseStats = applyOldGateau(baseStats, rawBase);
     baseStats = applyVitaminsToBaseStats(baseStats, vitamins);
     
-    addToLog(`<span class="label">Base+Vit:</span> ${escapeHtml(baseStats.join(' '))}`, '');
+    addToLog(`<span class="label">${escapeHtml(t('log.baseVit'))}</span> ${escapeHtml(baseStats.join(' '))}`, '');
     
     const stats = {};
     STAT_KEYS.forEach((key, index) => {
@@ -489,12 +595,13 @@ function calculateStats() {
         const calculated = calculateStatForBase(baseStats[index], ivs[index], level, key === 'hp', natureMult, machoBrace);
         stats[key] = calculated;
         
-        addToLog(`  ${key.toUpperCase()}: ${stats[key]}`, 'formula');
+        addToLog(`  ${statLabel(key)}: ${stats[key]}`, 'formula');
     });
     
     const finalStats = applyFinalStatMultipliers(stats, selectedPokemon);
     
-    addToLog(`<span class="result">Final: HP=${escapeHtml(finalStats.hp)} Atk=${escapeHtml(finalStats.atk)} Def=${escapeHtml(finalStats.def)} SpA=${escapeHtml(finalStats.spAtk)} SpD=${escapeHtml(finalStats.spDef)} Spd=${escapeHtml(finalStats.spd)}</span>`, 'result');
+    const finalText = STAT_KEYS.map(key => `${statLabel(key)}=${finalStats[key]}`).join(' ');
+    addToLog(`<span class="result">${escapeHtml(t('log.final'))} ${escapeHtml(finalText)}</span>`, 'result');
     
     return finalStats;
 }
@@ -524,14 +631,14 @@ function calculateIVs() {
     clearHighlights();
     
     if (!selectedPokemon) {
-        setStatus('Error: Please select a Pokémon', true);
+        setStatus(t('status.errorSelectPokemon'), true);
         highlightField('search');
         return null;
     }
     
     const level = parseInt(document.getElementById('level').value);
     if (!level || level < 1 || level > 99999) {
-        setStatus('Error: Please enter a valid level (1-99999)', true);
+        setStatus(t('status.invalidLevel'), true);
         highlightField('level');
         return null;
     }
@@ -539,7 +646,7 @@ function calculateIVs() {
     const actualStats = STAT_KEYS.map((key, i) => {
         const val = parseInt(document.getElementById(key).value);
         if (isNaN(val) || val < 1) {
-            setStatus(`Error: Please enter a valid stat for ${STAT_NAMES[i]}`, true);
+            setStatus(t('status.invalidStat', { stat: statLabel(key) }), true);
             highlightField(key);
             return null;
         }
@@ -600,28 +707,42 @@ function calculateIVs() {
             ivRanges[key] = { min: matches[0], max: matches[matches.length - 1] };
         }
 
-        const rangeText = matches.length ? `${matches[0]}${matches.length > 1 ? '-' + matches[matches.length - 1] : ''}` : 'none';
-        addToLog(`${key.toUpperCase()}: IV=${rangeText} (base=${baseStats[index]}, possible=${minPossible}-${maxPossible})`, 'formula');
+        const rangeText = matches.length
+            ? `${matches[0]}${matches.length > 1 ? '-' + matches[matches.length - 1] : ''}`
+            : t('log.none');
+        addToLog('  ' + t('log.ivLine', {
+            stat: statLabel(key),
+            range: rangeText,
+            base: baseStats[index],
+            min: minPossible,
+            max: maxPossible
+        }), 'formula');
     });
 
     if (hasImpossible) {
         const impossibleStats = [];
         STAT_KEYS.forEach((key, index) => {
             if (!(key in ivs)) {
-                impossibleStats.push(`${STAT_NAMES[index]}: ${actualStats[index]} outside ${ranges[key].min}-${ranges[key].max} - IV cannot be determined`);
+                impossibleStats.push(t('status.impossibleDetail', {
+                    stat: statLabel(key),
+                    value: actualStats[index],
+                    min: ranges[key].min,
+                    max: ranges[key].max
+                }));
             }
         });
-        setStatus(`Error: ${impossibleStats.join('. ')}`, true);
-        addToLog(`<span class="error">⚠ Impossible: ${escapeHtml(impossibleStats.join('. '))}</span>`, 'result');
+        setStatus(t('status.impossible', { details: impossibleStats.join('. ') }), true);
+        addToLog(`<span class="error">${escapeHtml(t('log.impossible', { details: impossibleStats.join('. ') }))}</span>`, 'result');
         return null;
     }
 
-    addToLog(`<span class="result">IVs: HP=${escapeHtml(ivs.hp)} Atk=${escapeHtml(ivs.atk)} Def=${escapeHtml(ivs.def)} SpA=${escapeHtml(ivs.spAtk)} SpD=${escapeHtml(ivs.spDef)} Spd=${escapeHtml(ivs.spd)}</span>`, 'result');
+    const ivsText = STAT_KEYS.map(key => `${statLabel(key)}=${ivs[key]}`).join(' ');
+    addToLog(`<span class="result">${escapeHtml(t('log.ivsLabel'))} ${escapeHtml(ivsText)}</span>`, 'result');
 
     const ambiguousKeys = STAT_KEYS.filter(key => ivMatches[key].length > 1);
     if (ambiguousKeys.length) {
-        const descriptions = ambiguousKeys.map(key => `${key.toUpperCase()}=${ivRanges[key].min}-${ivRanges[key].max}`);
-        addToLog(`<span class="warning">⚠ Ambiguous IVs: ${escapeHtml(descriptions.join(', '))}</span>`, 'result');
+        const descriptions = ambiguousKeys.map(key => `${statLabel(key)}=${ivRanges[key].min}-${ivRanges[key].max}`);
+        addToLog(`<span class="warning">${escapeHtml(t('log.ambiguous', { details: descriptions.join(', ') }))}</span>`, 'result');
     }
 
     return { ivs, ivRanges };
@@ -634,10 +755,10 @@ function populateIVs(ivs, ivRanges = {}) {
         const range = ivRanges[key];
         if (range && range.min !== range.max) {
             el.classList.add('ambiguous-value');
-            el.title = `Possible IV range: ${range.min}-${range.max}`;
+            el.title = t('aria.ivPossibleRange', { min: range.min, max: range.max });
         } else {
             el.classList.remove('ambiguous-value');
-            el.title = range ? `IV: ${range.min}` : '';
+            el.title = range ? t('aria.ivTitle', { value: range.min }) : '';
         }
     });
 }
@@ -649,8 +770,9 @@ function onCalculateStats() {
         populateStats(stats);
         drawStatPentagon(stats);
         STAT_KEYS.forEach(key => document.getElementById(`iv${key}`).classList.remove('default-value'));
-        addToLog(`<span class="result">★ Stats populated in boxes above</span>`, 'result');
-        setStatus('Stats calculated and populated');
+        addToLog(`<span class="result">${escapeHtml(t('log.statsPopulated'))}</span>`, 'result');
+        setStatus(t('status.statsCalculated'));
+        syncStateNow();
     }
 }
 
@@ -660,8 +782,9 @@ function onCalculateIVs() {
     if (result) {
         populateIVs(result.ivs, result.ivRanges);
         STAT_KEYS.forEach(key => document.getElementById(`iv${key}`).classList.remove('default-value'));
-        addToLog(`<span class="result">★ IVs populated in boxes above</span>`, 'result');
-        setStatus('IVs calculated and populated');
+        addToLog(`<span class="result">${escapeHtml(t('log.ivsPopulated'))}</span>`, 'result');
+        setStatus(t('status.ivsCalculated'));
+        syncStateNow();
     }
 }
 
@@ -676,13 +799,16 @@ function drawStatPentagon(stats) {
     });
 
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     const w = canvas.width;
     const h = canvas.height;
     const cx = w / 2;
     const cy = h / 2;
     const maxR = 65;
     const statNames = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spd'];
-    canvas.setAttribute('aria-label', `IV radar chart: ${statNames.map((name, i) => `${name} ${ivs[i]}`).join(', ')}`);
+    canvas.setAttribute('aria-label', t('aria.ivRadar', {
+        values: statNames.map((name, i) => `${name} ${ivs[i]}`).join(', ')
+    }));
 
     ctx.clearRect(0, 0, w, h);
 
@@ -750,13 +876,354 @@ function drawStatPentagon(stats) {
     }
 }
 
+function getDefaultState() {
+    return {
+        version: 1,
+        language: selectedLanguage,
+        pokemon: null,
+        level: String(DEFAULT_LEVEL),
+        nature: '',
+        maxIv: false,
+        flipStat: false,
+        shuckleJuice: false,
+        oldGateau: false,
+        ivs: STAT_KEYS.map(() => String(DEFAULT_IV)),
+        stats: STAT_KEYS.map(() => '0'),
+        vitamins: VITAMIN_FIELDS.map(() => '0'),
+        machoBrace: '0',
+        soulDew: '0',
+        items: Object.fromEntries(HELD_ITEM_IDS.map(id => [id, false]))
+    };
+}
+
+function collectState() {
+    const getValue = (id, fallback = '') => {
+        const el = document.getElementById(id);
+        return el ? el.value : fallback;
+    };
+    const items = {};
+    HELD_ITEM_IDS.forEach(id => {
+        items[id] = document.getElementById(id)?.checked ?? false;
+    });
+    return {
+        version: 1,
+        language: selectedLanguage,
+        pokemon: selectedPokemon,
+        level: getValue('level', String(DEFAULT_LEVEL)),
+        nature: getValue('nature', ''),
+        maxIv: document.getElementById('maxIv')?.checked ?? false,
+        flipStat: document.getElementById('flipStat')?.checked ?? false,
+        shuckleJuice: document.getElementById('shuckleJuice')?.checked ?? false,
+        oldGateau: document.getElementById('oldGateau')?.checked ?? false,
+        ivs: STAT_KEYS.map(key => getValue(`iv${key}`, String(DEFAULT_IV))),
+        stats: STAT_KEYS.map(key => getValue(key, '0')),
+        vitamins: VITAMIN_FIELDS.map(([id]) => getValue(id, '0')),
+        machoBrace: getValue('machoBrace', '0'),
+        soulDew: getValue('soulDew', '0'),
+        items
+    };
+}
+
+function buildUrlParams(state) {
+    const params = new URLSearchParams();
+    if (state.pokemon && POKEMON_DATA[state.pokemon]) {
+        params.set('pokemon', state.pokemon);
+    }
+    const level = parseBoundedInteger(state.level, 1, 99999, false);
+    if (level !== null && level !== DEFAULT_LEVEL) params.set('level', String(level));
+    if (state.nature && NATURE_MODIFIERS[state.nature]) params.set('nature', state.nature);
+    if (state.maxIv) params.set('maxIv', '1');
+    if (state.flipStat) params.set('flipStat', '1');
+    if (state.shuckleJuice) params.set('shuckleJuice', '1');
+    if (state.oldGateau) params.set('oldGateau', '1');
+    if (!state.maxIv) {
+        const ivs = parseBoundedList(state.ivs, 0, 31, STAT_KEYS.length);
+        if (ivs && ivs.some(value => value !== DEFAULT_IV)) params.set('ivs', ivs.join(','));
+    }
+    const stats = parseBoundedList(state.stats, 0, 9999999, STAT_KEYS.length);
+    if (stats && stats.some(value => value !== 0)) params.set('stats', stats.join(','));
+    const vitamins = parseBoundedList(state.vitamins, 0, MAX_VITAMIN_STACKS, VITAMIN_FIELDS.length);
+    if (vitamins && vitamins.some(value => value !== 0)) params.set('vitamins', vitamins.join(','));
+    const machoBrace = parseBoundedInteger(state.machoBrace, 0, MAX_MACHO_BRACE_STACKS, true);
+    if (machoBrace) params.set('machoBrace', String(machoBrace));
+    const soulDew = parseBoundedInteger(state.soulDew, 0, MAX_SOUL_DEW_STACKS, true);
+    if (soulDew) params.set('soulDew', String(soulDew));
+    const activeItems = HELD_ITEM_IDS.filter(id => state.items && state.items[id]);
+    if (activeItems.length) params.set('items', activeItems.join(','));
+    return params;
+}
+
+function readUrlState() {
+    let params;
+    try {
+        params = new URLSearchParams(window.location.search);
+    } catch (error) {
+        return null;
+    }
+    const keys = [
+        'pokemon', 'level', 'nature', 'maxIv', 'flipStat', 'shuckleJuice', 'oldGateau',
+        'ivs', 'stats', 'vitamins', 'machoBrace', 'soulDew', 'items'
+    ];
+    if (!keys.some(key => params.has(key))) return null;
+    const state = {};
+    if (params.has('pokemon')) state.pokemon = params.get('pokemon');
+    if (params.has('level')) state.level = params.get('level');
+    if (params.has('nature')) state.nature = params.get('nature');
+    for (const key of ['maxIv', 'flipStat', 'shuckleJuice', 'oldGateau']) {
+        if (params.has(key)) state[key] = params.get(key) === '1';
+    }
+    for (const [key, length] of [['ivs', STAT_KEYS.length], ['stats', STAT_KEYS.length], ['vitamins', VITAMIN_FIELDS.length]]) {
+        if (!params.has(key)) continue;
+        const parts = params.get(key).split(',');
+        if (parts.length === length) state[key] = parts;
+    }
+    if (params.has('machoBrace')) state.machoBrace = params.get('machoBrace');
+    if (params.has('soulDew')) state.soulDew = params.get('soulDew');
+    if (params.has('items')) {
+        const ids = params.get('items').split(',').map(id => id.trim());
+        const items = {};
+        HELD_ITEM_IDS.forEach(id => { items[id] = ids.includes(id); });
+        state.items = items;
+    }
+    return state;
+}
+
+function readSavedState() {
+    try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object') return null;
+        return saved;
+    } catch (error) {
+        return null;
+    }
+}
+
+function saveState() {
+    try {
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(collectState()));
+    } catch (error) {
+        // Ignore storage failures such as private mode or file:// restrictions.
+    }
+}
+
+function updateUrlFromState() {
+    try {
+        if (!window.history || !window.history.replaceState) return;
+        const params = buildUrlParams(collectState());
+        const query = params.toString();
+        const url = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+        window.history.replaceState(null, '', url);
+    } catch (error) {
+        // Ignore history failures in restricted contexts such as file://.
+    }
+}
+
+function syncStateNow(options = {}) {
+    if (stateSyncTimer) {
+        clearTimeout(stateSyncTimer);
+        stateSyncTimer = null;
+    }
+    saveState();
+    if (options.updateUrl !== false) updateUrlFromState();
+    updateOpenFusionLink();
+}
+
+function scheduleStateSync() {
+    if (stateSyncTimer) clearTimeout(stateSyncTimer);
+    stateSyncTimer = setTimeout(() => {
+        stateSyncTimer = null;
+        syncStateNow();
+    }, 120);
+}
+
+function handleStateEvent(event) {
+    if (!event.target || event.target.id === 'search') return;
+    if (event.type === 'input') scheduleStateSync();
+    else syncStateNow();
+}
+
+function updateOpenFusionLink() {
+    const link = document.getElementById('openFusionLink');
+    if (!link) return;
+    if (!selectedPokemon) {
+        link.href = FUSION_CALCULATOR_URL;
+        return;
+    }
+    const params = new URLSearchParams();
+    params.set('p1', selectedPokemon);
+    const nature = document.getElementById('nature')?.value;
+    if (nature && NATURE_MODIFIERS[nature]) params.set('n1', nature);
+    link.href = `${FUSION_CALCULATOR_URL}?${params.toString()}`;
+}
+
+async function copyShareLink() {
+    syncStateNow();
+    try {
+        await navigator.clipboard.writeText(window.location.href);
+        setStatus(t('status.linkCopied'));
+    } catch (error) {
+        setStatus(t('status.linkCopyFallback'));
+    }
+}
+
+function applyMaxIvState(isMax) {
+    const checkbox = document.getElementById('maxIv');
+    if (checkbox) checkbox.checked = !!isMax;
+    STAT_KEYS.forEach(key => {
+        const el = document.getElementById(`iv${key}`);
+        if (!el) return;
+        if (isMax) {
+            el.value = 31;
+            el.readOnly = true;
+            el.classList.remove('default-value');
+            el.classList.remove('ambiguous-value');
+            el.title = t('aria.ivTitle', { value: 31 });
+        } else {
+            el.readOnly = false;
+            el.title = '';
+        }
+    });
+}
+
+function applyState(state) {
+    const defaults = getDefaultState();
+    const merged = {
+        ...defaults,
+        ...state,
+        items: { ...defaults.items, ...(state && state.items ? state.items : {}) }
+    };
+
+    const levelEl = document.getElementById('level');
+    const level = parseBoundedInteger(merged.level, 1, 99999, false);
+    if (levelEl) levelEl.value = level === null ? DEFAULT_LEVEL : level;
+
+    const natureEl = document.getElementById('nature');
+    if (natureEl) natureEl.value = NATURE_MODIFIERS[merged.nature] ? merged.nature : '';
+
+    for (const id of ['flipStat', 'shuckleJuice', 'oldGateau']) {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!merged[id];
+    }
+
+    const ivs = parseBoundedList(merged.ivs, 0, 31, STAT_KEYS.length) || defaults.ivs.map(Number);
+    STAT_KEYS.forEach((key, index) => {
+        const el = document.getElementById(`iv${key}`);
+        if (!el) return;
+        el.value = ivs[index];
+        el.readOnly = false;
+        el.classList.toggle('default-value', !merged.maxIv && ivs[index] === DEFAULT_IV);
+        el.classList.remove('ambiguous-value');
+        el.title = '';
+    });
+
+    const stats = parseBoundedList(merged.stats, 0, 9999999, STAT_KEYS.length) || defaults.stats.map(Number);
+    STAT_KEYS.forEach((key, index) => {
+        const el = document.getElementById(key);
+        if (el) el.value = stats[index];
+    });
+
+    const vitamins = parseBoundedList(merged.vitamins, 0, MAX_VITAMIN_STACKS, VITAMIN_FIELDS.length)
+        || defaults.vitamins.map(Number);
+    VITAMIN_FIELDS.forEach(([id], index) => {
+        const el = document.getElementById(id);
+        if (el) el.value = vitamins[index];
+    });
+
+    const machoEl = document.getElementById('machoBrace');
+    if (machoEl) {
+        const value = parseBoundedInteger(merged.machoBrace, 0, MAX_MACHO_BRACE_STACKS, true);
+        machoEl.value = value === null ? 0 : value;
+    }
+    const soulEl = document.getElementById('soulDew');
+    if (soulEl) {
+        const value = parseBoundedInteger(merged.soulDew, 0, MAX_SOUL_DEW_STACKS, true);
+        soulEl.value = value === null ? 0 : value;
+    }
+
+    applyMaxIvState(!!merged.maxIv);
+
+    HELD_ITEM_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = false;
+    });
+
+    if (merged.pokemon && POKEMON_DATA[merged.pokemon]) {
+        selectPokemon(merged.pokemon, { silent: true, skipStateSync: true });
+    } else {
+        selectedPokemon = null;
+        const title = document.getElementById('pokemonTitle');
+        if (title) title.textContent = t('panel.selectPokemon');
+        const base = document.getElementById('baseStatsDisplay');
+        if (base) {
+            base.innerHTML = `<div style="color:#888;padding:10px;">${escapeHtml(t('panel.selectPokemon'))}</div>`;
+        }
+        const sprite = document.getElementById('pokemonSprite');
+        if (sprite) sprite.innerHTML = '';
+        const list = document.getElementById('pokemonList');
+        if (list) list.innerHTML = '';
+        HELD_ITEM_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            const label = el?.parentElement;
+            if (label) label.style.display = '';
+            if (el) el.disabled = true;
+        });
+    }
+
+    HELD_ITEM_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.disabled) el.checked = !!merged.items[id];
+    });
+
+    updateOpenFusionLink();
+    if (selectedPokemon) drawStatPentagon(null);
+}
+
+function applyTranslations() {
+    document.documentElement.lang = selectedLanguage;
+    document.title = t('app.title');
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
+    });
+    const languageSelect = document.getElementById('languageSelect');
+    if (languageSelect) languageSelect.value = selectedLanguage;
+    const title = document.getElementById('pokemonTitle');
+    if (title) title.textContent = selectedPokemon || t('panel.selectPokemon');
+    if (selectedPokemon) {
+        updateBaseStatsDisplay();
+    } else {
+        const base = document.getElementById('baseStatsDisplay');
+        if (base) {
+            base.innerHTML = `<div style="color:#888;padding:10px;">${escapeHtml(t('panel.selectPokemon'))}</div>`;
+        }
+    }
+    updateOpenFusionLink();
+    clearLog();
+    if (selectedPokemon && POKEMON_DATA[selectedPokemon]) {
+        setStatus(t('status.selected', { name: selectedPokemon, id: POKEMON_DATA[selectedPokemon].id }));
+    } else {
+        setStatus(t('status.ready'));
+    }
+    drawStatPentagon(null);
+}
+
 function onClear() {
     selectedPokemon = null;
     clearHighlights();
-    document.getElementById('pokemonTitle').textContent = 'Select Pokémon';
+    document.getElementById('pokemonTitle').textContent = t('panel.selectPokemon');
     document.getElementById('search').value = '';
     document.getElementById('nature').value = '';
-    document.getElementById('level').value = 50;
+    document.getElementById('level').value = DEFAULT_LEVEL;
     document.getElementById('soulDew').value = 0;
     document.getElementById('pokemonList').innerHTML = '';
     document.getElementById('baseStatsDisplay').innerHTML = '';
@@ -764,7 +1231,7 @@ function onClear() {
     STAT_KEYS.forEach(key => {
         document.getElementById(key).value = 0;
         const ivEl = document.getElementById(`iv${key}`);
-        ivEl.value = 15;
+        ivEl.value = DEFAULT_IV;
         ivEl.readOnly = false;
         ivEl.classList.add('default-value');
         ivEl.classList.remove('ambiguous-value');
@@ -795,34 +1262,47 @@ function onClear() {
     clearLog();
     populatePokemonList();
     drawStatPentagon(null);
-    setStatus('Cleared');
+    setStatus(t('status.cleared'));
+    updateOpenFusionLink();
+    syncStateNow();
 }
 
 function init() {
     initPokemonData();
+
+    const saved = readSavedState();
+    if (saved && SUPPORTED_LANGUAGES.includes(saved.language)) {
+        selectedLanguage = saved.language;
+    }
+    const urlState = readUrlState();
+    if (urlState) {
+        applyState(urlState);
+    } else if (saved) {
+        applyState(saved);
+    }
+
+    applyTranslations();
+
     document.getElementById('search').addEventListener('input', (e) => populatePokemonList(e.target.value));
+    document.getElementById('search').addEventListener('keydown', handleSearchKeydown);
+    document.getElementById('pokemonList').addEventListener('keydown', handleListKeydown);
     document.getElementById('calculateBtn').addEventListener('click', onCalculateStats);
     document.getElementById('calculateIvBtn').addEventListener('click', onCalculateIVs);
     document.getElementById('clearBtn').addEventListener('click', onClear);
-    
-    // Max IVs toggle - lock IV inputs to 31
-    document.getElementById('maxIv').addEventListener('change', (e) => {
-        const isMax = e.target.checked;
-        STAT_KEYS.forEach(key => {
-            const el = document.getElementById(`iv${key}`);
-            if (el) {
-                if (isMax) {
-                    el.value = 31;
-                    el.readOnly = true;
-                    el.classList.remove('default-value');
-                    el.classList.remove('ambiguous-value');
-                    el.title = 'IV: 31';
-                } else {
-                    el.readOnly = false;
-                    el.title = '';
-                }
-            }
+    document.getElementById('copyLinkBtn').addEventListener('click', copyShareLink);
+
+    const languageSelect = document.getElementById('languageSelect');
+    if (languageSelect) {
+        languageSelect.addEventListener('change', (e) => {
+            selectedLanguage = SUPPORTED_LANGUAGES.includes(e.target.value) ? e.target.value : 'en';
+            applyTranslations();
+            syncStateNow();
         });
+    }
+
+    // Max IVs toggle, lock IV inputs to 31
+    document.getElementById('maxIv').addEventListener('change', (e) => {
+        applyMaxIvState(e.target.checked);
         if (selectedPokemon) drawStatPentagon(null);
     });
     
@@ -861,15 +1341,23 @@ function init() {
         });
     });
 
+    const container = document.querySelector('.container');
+    if (container) {
+        container.addEventListener('input', handleStateEvent);
+        container.addEventListener('change', handleStateEvent);
+    }
+
     populatePokemonList();
 
-    HELD_ITEM_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = true;
-    });
+    if (!selectedPokemon) {
+        HELD_ITEM_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = true;
+        });
+    }
     
     drawStatPentagon(null);
-    setStatus('Ready - Select a Pokémon and enter your stats to calculate IVs');
+    if (!selectedPokemon) setStatus(t('status.ready'));
 }
 
 document.addEventListener('DOMContentLoaded', init);

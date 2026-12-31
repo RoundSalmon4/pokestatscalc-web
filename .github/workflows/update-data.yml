@@ -66,19 +66,19 @@ jobs:
           git clone --depth 1 --filter=blob:none --sparse https://github.com/Sandstormer/PokeRogue-Dex.git temp-pokedex
           cd temp-pokedex
           git sparse-checkout set images
+          if [ -n "${{ github.event.inputs.upstream_sha }}" ]; then
+            git fetch --depth 1 origin "$DEX_SHA"
+            git checkout --detach FETCH_HEAD
+          fi
           # Copy images to root (use rsync to handle large number of files efficiently)
           rsync -a --delete images/ ../images/
           cd ..
           rm -rf temp-pokedex
 
-          # Sync images to website/ dir for GitHub Pages deployment
-          mkdir -p website/images
-          rsync -a --delete images/ website/images/
-
           echo "dex_sha=$DEX_SHA" >> "$GITHUB_OUTPUT"
           echo "dex_short=${DEX_SHA:0:7}" >> "$GITHUB_OUTPUT"
 
-      - name: Convert JS -> CSV (dynamic import — no vm sandbox)
+      - name: Convert JS -> CSV (dynamic import, no vm sandbox)
         shell: bash
         env:
           DEX_SHA: ${{ steps.fetch.outputs.dex_short }}
@@ -178,7 +178,7 @@ jobs:
           }
 
           async function main() {
-            // ---- filter_data.js + lang/en.js — combined module scope ----
+            // ---- filter_data.js + lang/en.js, combined module scope ----
             // The upstream files share a global scope: filter_data.js declares
             // fidThreshold, en.js references it.  They must live in one module.
             const filterCode = fs.readFileSync(FI, 'utf8');
@@ -186,7 +186,7 @@ jobs:
             langCode = patchImplicitGlobals(langCode);
 
             // en.js references `col` from script.js (not fetched by workflow).
-            // Provide a stub — only needed by helpMenuText (irrelevant to CSV).
+            // Provide a stub, only needed by helpMenuText (irrelevant to CSV).
             const colStub = 'var col = { or:"rgb(251,173,124)", bl:"rgb(131,182,239)", re:"rgb(239,131,131)" };\n';
 
             // Combine everything into one temp .mjs and export the vars we need
@@ -206,7 +206,7 @@ jobs:
               throw new Error('Failed to extract speciesNames/fidToName from lang/en.js');
             }
 
-            // ---- pokedex_data.js — extract the array literal ----
+            // ---- pokedex_data.js, extract the array literal ----
             // pokedex_data.js uses `const items = [...]` (no export), so direct
             // ESM import produces a module with no named exports.  Parse the
             // array literal and re-export it as default.
@@ -301,6 +301,9 @@ jobs:
               const passiveCode = rec.pa;
               const passive = (passiveCode != null && abMap[Number(passiveCode)]) ? abMap[Number(passiveCode)] : '';
 
+              const hiddenCode = rec.ha;
+              const hidden = (hiddenCode != null && abMap[Number(hiddenCode)]) ? abMap[Number(hiddenCode)] : '';
+
               let evoLine = '';
               const fa = rec.fa;
               if (Number.isInteger(fa) && families.has(fa)) {
@@ -328,12 +331,12 @@ jobs:
                 id: idVal,
                 hp, attack: atk, defense: dfn, spAttack: spa, spDefense: spd2, speed: spe,
                 bst, type1, type2,
-                abilities, passive, 'evolution line': evoLine, img: imgVal, canEvolve
+                abilities, passive, hidden, 'evolution line': evoLine, img: imgVal, canEvolve
               });
             });
 
             const cols = ['name','id','hp','attack','defense','spAttack','spDefense','speed','bst',
-                          'type1','type2','abilities','passive','evolution line','img','canEvolve'];
+                          'type1','type2','abilities','passive','hidden','evolution line','img','canEvolve'];
 
             function esc(v) {
               if (v === null || v === undefined) v = '';
@@ -360,6 +363,7 @@ jobs:
                 type2: r.type2,
                 abilities: r.abilities,
                 passive: r.passive,
+                hidden: r.hidden,
                 evolution: r['evolution line'],
                 img: r.img,
                 canEvolve: r.canEvolve
@@ -368,15 +372,16 @@ jobs:
             const header = `// Auto-generated from Sandstormer/PokeRogue-Dex (AGPL-3.0)\n// Source: https://github.com/Sandstormer/PokeRogue-Dex\n// Data derived from pagefaultgames/pokerogue (AGPL-3.0): https://github.com/pagefaultgames/pokerogue\n// Upstream commit: ${process.env.DEX_SHA || 'unknown'}\n// All Pokémon asset rights are retained by their original creators.\n`;
             fs.writeFileSync('pokemon_data.js', header + 'const POKEMON_DATA = ' + JSON.stringify(dataObj, null, 2) + ';\n', 'utf8');
             console.log('Wrote pokemon_data.js');
-
-            // Sync to website/ dir for GitHub Pages deployment
-            fs.mkdirSync('website', { recursive: true });
-            fs.cpSync('pokemon_data.js', 'website/pokemon_data.js', { force: true });
-            console.log('Synced pokemon_data.js -> website/pokemon_data.js');
           }
 
           main().catch(err => { console.error(err); process.exit(1); });
           NODE
+
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Run formula, data integrity, and DOM tests
+        run: npm test
 
       - name: Write data_version.txt (Dex commit)
         run: |
@@ -387,7 +392,7 @@ jobs:
           set -euxo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pokemon_data.csv data_version.txt pokemon_data.js images website
+          git add pokemon_data.csv data_version.txt pokemon_data.js images
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): auto-update from PokeRogue-Dex ${{ steps.fetch.outputs.dex_short }}"
             git push
