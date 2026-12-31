@@ -19,7 +19,7 @@ A web-based calculator for calculating Pokémon stats and Individual Values (IVs
 - **Shareable Builds**: State is saved locally and encoded in the URL, with a Copy Link button
 - **Keyboard Search Navigation**: Arrow keys, Home/End, and Escape work in the Pokémon result list
 - **Localization**: Interface available in English, French, German, and Spanish. Pokémon and item names remain English.
-- **Cross-links**: Open the selected Pokémon directly in the [Fusion Calculator](https://www.roundsalmon4.com/fusioncalc-web/)
+- **Cross-link**: Quick link to the [Fusion Calculator](https://www.roundsalmon4.com/fusioncalc-web/) in the header
 
 ## Getting Started
 

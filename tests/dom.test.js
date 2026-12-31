@@ -103,7 +103,7 @@ async function check(name, fn) {
         app.window.close();
     });
 
-    await check('selection updates URL, fusion link, and Copy Link copies current URL', async () => {
+    await check('selection updates URL and Copy Link copies current URL', async () => {
         const app = await createApp();
         const doc = app.document;
         const findItem = name => Array.from(doc.querySelectorAll('#pokemonList .pokemon-option'))
@@ -113,7 +113,6 @@ async function check(name, fn) {
         let params = new URLSearchParams(app.window.location.search);
         assert.strictEqual(params.get('pokemon'), 'Bulbasaur');
         assert.strictEqual(doc.getElementById('pokemonTitle').textContent, 'Bulbasaur');
-        assert.strictEqual(doc.getElementById('openFusionLink').getAttribute('href'), 'https://www.roundsalmon4.com/fusioncalc-web/?p1=Bulbasaur');
         assert.strictEqual(doc.getElementById('status-bar').textContent, 'Selected: Bulbasaur (#1)');
         assert.strictEqual(JSON.parse(app.window.localStorage.getItem(STORAGE_KEY)).pokemon, 'Bulbasaur');
 
@@ -122,7 +121,6 @@ async function check(name, fn) {
         nature.dispatchEvent(new app.window.Event('change', { bubbles: true }));
         params = new URLSearchParams(app.window.location.search);
         assert.strictEqual(params.get('nature'), 'Timid');
-        assert.strictEqual(doc.getElementById('openFusionLink').getAttribute('href'), 'https://www.roundsalmon4.com/fusioncalc-web/?p1=Bulbasaur&n1=Timid');
         assert.strictEqual(JSON.parse(app.window.localStorage.getItem(STORAGE_KEY)).nature, 'Timid');
 
         doc.getElementById('copyLinkBtn').click();
@@ -134,7 +132,6 @@ async function check(name, fn) {
         doc.getElementById('clearBtn').click();
         assert.strictEqual(app.window.location.search, '');
         assert.strictEqual(doc.getElementById('pokemonTitle').textContent, 'Select Pokémon');
-        assert.strictEqual(doc.getElementById('openFusionLink').getAttribute('href'), 'https://www.roundsalmon4.com/fusioncalc-web/');
         assert.strictEqual(JSON.parse(app.window.localStorage.getItem(STORAGE_KEY)).pokemon, null);
         assert.strictEqual(doc.getElementById('status-bar').textContent, 'Cleared');
         app.window.close();
@@ -156,7 +153,6 @@ async function check(name, fn) {
         assert.strictEqual(doc.getElementById('soulDew').value, '10');
         assert.strictEqual(doc.getElementById('lightBall').checked, true);
         assert.strictEqual(doc.getElementById('eviolite').checked, true);
-        assert.strictEqual(doc.getElementById('openFusionLink').getAttribute('href'), 'https://www.roundsalmon4.com/fusioncalc-web/?p1=Pikachu&n1=Timid');
         assert.ok(doc.querySelector('#pokemonList .pokemon-option.selected'));
 
         const maxIvApp = await createApp('https://example.test/?pokemon=Pikachu&maxIv=1');
@@ -231,7 +227,6 @@ async function check(name, fn) {
         assert.strictEqual(doc.getElementById('calculateBtn').textContent, 'Calculer les statistiques');
         assert.strictEqual(doc.getElementById('status-bar').textContent, 'Prêt - Sélectionnez un Pokémon et entrez vos statistiques pour calculer les IV');
         assert.strictEqual(JSON.parse(app.window.localStorage.getItem(STORAGE_KEY)).language, 'fr');
-        assert.strictEqual(doc.getElementById('openFusionLink').getAttribute('href'), 'https://www.roundsalmon4.com/fusioncalc-web/');
 
         languageSelect.value = 'de';
         languageSelect.dispatchEvent(new app.window.Event('change', { bubbles: true }));
@@ -266,7 +261,6 @@ async function check(name, fn) {
         assert.strictEqual(doc.getElementById('pokemonTitle').textContent, 'Charmander');
         assert.strictEqual(doc.getElementById('status-bar').textContent, 'Seleccionado: Charmander (#4)');
         assert.strictEqual(doc.getElementById('vitHP').value, '5');
-        assert.strictEqual(doc.getElementById('openFusionLink').getAttribute('href'), 'https://www.roundsalmon4.com/fusioncalc-web/?p1=Charmander');
         app.window.close();
     });
 
