@@ -197,6 +197,26 @@ test('stack input parser rejects out-of-range and non-integer values', () => {
     assert.strictEqual(sandbox.parseBoundedInteger('abc', 0, 50), null);
 });
 
+test('held item stack inputs clamp to allowed ranges', () => {
+    assert.strictEqual(sandbox.parseClampedInteger('999', 0, 50, 0), 50);
+    assert.strictEqual(sandbox.parseClampedInteger('-5', 0, 50, 0), 0);
+    assert.strictEqual(sandbox.parseClampedInteger('25', 0, 50, 0), 25);
+    assert.strictEqual(sandbox.parseClampedInteger('abc', 0, 50, 0), 0);
+
+    const input = { value: '999' };
+    sandbox.clampInputValue(input, 0, 50);
+    assert.strictEqual(input.value, '50');
+    input.value = '-5';
+    sandbox.clampInputValue(input, 0, 50);
+    assert.strictEqual(input.value, '0');
+    input.value = '25';
+    sandbox.clampInputValue(input, 0, 50);
+    assert.strictEqual(input.value, '25');
+    input.value = '';
+    sandbox.clampInputValue(input, 0, 50);
+    assert.strictEqual(input.value, '');
+});
+
 test('IV rounding ambiguity example at level 100', () => {
     const iv7 = sandbox.calculateStatForBase(49, 7, 100, false, 0.9, 0);
     const iv8 = sandbox.calculateStatForBase(49, 8, 100, false, 0.9, 0);

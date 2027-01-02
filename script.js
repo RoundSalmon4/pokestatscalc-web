@@ -80,6 +80,11 @@ const MAX_MACHO_BRACE_STACKS = 50;
 const MAX_SOUL_DEW_STACKS = 10;
 const MAX_VITAMIN_STACKS = 31;
 
+const HELD_ITEM_STACK_LIMITS = {
+    machoBrace: { min: 0, max: MAX_MACHO_BRACE_STACKS },
+    soulDew: { min: 0, max: MAX_SOUL_DEW_STACKS }
+};
+
 const SPECIES_STAT_ITEMS = {
     lightBall: { ids: new Set([25]), stats: [1, 3], multiplier: 2 },
     thickClub: { ids: new Set([104, 105, 2105]), stats: [1], multiplier: 2 },
@@ -221,6 +226,24 @@ function parseBoundedInteger(rawValue, min, max, allowEmptyZero = true) {
     return Number.isInteger(value) && value >= min && value <= max ? value : null;
 }
 
+function parseClampedInteger(rawValue, min, max, fallback = 0) {
+    const trimmed = String(rawValue ?? '').trim();
+    if (trimmed === '') return fallback;
+    const value = Number(trimmed);
+    if (!Number.isFinite(value)) return fallback;
+    return Math.min(max, Math.max(min, Math.trunc(value)));
+}
+
+function clampInputValue(input, min, max) {
+    if (!input) return;
+    const raw = String(input.value).trim();
+    if (raw === '') return;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return;
+    if (value > max) input.value = String(max);
+    else if (value < min) input.value = String(min);
+}
+
 function parseBoundedList(values, min, max, length) {
     let parts;
     if (Array.isArray(values)) parts = values.map(value => String(value));
@@ -247,6 +270,9 @@ function readBoundedInput(id, label, min, max) {
 }
 
 function readHeldItemStacks() {
+    for (const [id, limits] of Object.entries(HELD_ITEM_STACK_LIMITS)) {
+        clampInputValue(document.getElementById(id), limits.min, limits.max);
+    }
     const machoBrace = readBoundedInput('machoBrace', t('input.machoBraceStacks'), 0, MAX_MACHO_BRACE_STACKS);
     if (machoBrace === null) return null;
     const soulDew = readBoundedInput('soulDew', t('input.soulDewStacks'), 0, MAX_SOUL_DEW_STACKS);
@@ -1116,13 +1142,11 @@ function applyState(state) {
 
     const machoEl = document.getElementById('machoBrace');
     if (machoEl) {
-        const value = parseBoundedInteger(merged.machoBrace, 0, MAX_MACHO_BRACE_STACKS, true);
-        machoEl.value = value === null ? 0 : value;
+        machoEl.value = parseClampedInteger(merged.machoBrace, 0, MAX_MACHO_BRACE_STACKS, 0);
     }
     const soulEl = document.getElementById('soulDew');
     if (soulEl) {
-        const value = parseBoundedInteger(merged.soulDew, 0, MAX_SOUL_DEW_STACKS, true);
-        soulEl.value = value === null ? 0 : value;
+        soulEl.value = parseClampedInteger(merged.soulDew, 0, MAX_SOUL_DEW_STACKS, 0);
     }
 
     applyMaxIvState(!!merged.maxIv);
@@ -1297,13 +1321,23 @@ function init() {
     });
     
     // Live update when held items change (radar shows IVs)
-    [...HELD_ITEM_IDS, 'machoBrace', 'soulDew'].forEach(id => {
+    HELD_ITEM_IDS.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener('change', () => {
                 if (selectedPokemon) drawStatPentagon(null);
             });
         }
+    });
+    Object.entries(HELD_ITEM_STACK_LIMITS).forEach(([id, limits]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const clampAndRedraw = () => {
+            clampInputValue(el, limits.min, limits.max);
+            if (selectedPokemon) drawStatPentagon(null);
+        };
+        el.addEventListener('input', clampAndRedraw);
+        el.addEventListener('change', clampAndRedraw);
     });
 
     // Redraw radar when IVs or level change
