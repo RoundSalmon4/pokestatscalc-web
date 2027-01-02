@@ -196,6 +196,38 @@ async function check(name, fn) {
         app.window.close();
     });
 
+    await check('held item stack inputs clamp to maximum allowed values', async () => {
+        const app = await createApp('https://example.test/');
+        const doc = app.document;
+        const macho = doc.getElementById('machoBrace');
+        const soul = doc.getElementById('soulDew');
+
+        macho.value = '999';
+        macho.dispatchEvent(new app.window.Event('input', { bubbles: true }));
+        assert.strictEqual(macho.value, '50');
+
+        soul.value = '99';
+        soul.dispatchEvent(new app.window.Event('input', { bubbles: true }));
+        assert.strictEqual(soul.value, '10');
+
+        macho.value = '12';
+        macho.dispatchEvent(new app.window.Event('input', { bubbles: true }));
+        assert.strictEqual(macho.value, '12');
+
+        soul.value = '-3';
+        soul.dispatchEvent(new app.window.Event('input', { bubbles: true }));
+        assert.strictEqual(soul.value, '0');
+        app.window.close();
+    });
+
+    await check('shared URL clamps held item stacks to maximum allowed values', async () => {
+        const app = await createApp('https://example.test/?pokemon=Pikachu&machoBrace=999&soulDew=99');
+        const doc = app.document;
+        assert.strictEqual(doc.getElementById('machoBrace').value, '50');
+        assert.strictEqual(doc.getElementById('soulDew').value, '10');
+        app.window.close();
+    });
+
     await check('calculate buttons populate fields and update shared URL', async () => {
         const app = await createApp('https://example.test/?pokemon=Bulbasaur');
         const doc = app.document;
